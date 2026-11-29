@@ -14,13 +14,13 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <link rel="icon" type="image/svg+xml" href="includes/favicon.svg">
   <!-- PWA -->
   <meta name="description" content="Energiforbrug og EV-opladningsoverblik">
-  <meta name="theme-color" content="#1a2635">
+  <meta name="theme-color" content="#3a5f90">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SparkSpend">
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <!-- No web fonts and no icon font: the system font (Useful's --font-family-base) and inline SVG icons (includes/icons.css) -->
 
   <!-- Flatpickr CSS og JS -->

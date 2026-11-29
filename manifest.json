@@ -4,8 +4,8 @@
   "description": "Energiforbrug og EV-opladningsoverblik",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a2635",
-  "theme_color": "#1a2635",
+  "background_color": "#ffffff",
+  "theme_color": "#3a5f90",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -18,7 +18,13 @@
       "src": "images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

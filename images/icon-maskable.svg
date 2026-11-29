@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Same icon for a maskable PWA icon: full-bleed square, the art inside the 80 % safe zone (the OS crops to a circle, squircle or rounded square) -->
+  <rect width="64" height="64" fill="#16263f"/>
+  <g transform="translate(32 32) scale(0.74) translate(-32 -32)">
+    <g fill="#c3d7f1">
+      <rect x="6" y="42" width="8" height="12" rx="1.5"/>
+      <rect x="16" y="34" width="8" height="20" rx="1.5"/>
+      <rect x="26" y="26" width="8" height="28" rx="1.5"/>
+    </g>
+    <path d="M49 6L30 35H41L36 58L58 25H46Z" fill="#FFD700" stroke="#16263f" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+  </g>
+</svg>
