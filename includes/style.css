@@ -1109,41 +1109,8 @@ header {
   }
 }
 
-/* Footer */
-.site-footer {
-  padding: 40px 30px;
-  text-align: center;
-  color: #425061;
-  font-size: var(--text-sm);
-  position: relative;
-  z-index: 10;
-  margin-top: auto;
-  background: transparent;
-  border-top: none;
-}
-
-.footer-content {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.logo {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.logo img {
-  height: 40px;
-  width: auto;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-.logo img:hover {
-  opacity: 0.9;
-}
+/* Footer: the Useful footer (u-footer, D31) at the bottom of the page */
+body > .u-footer { margin-top: auto; position: relative; z-index: 10; }
 
 /* Fix Bootstrap form-check-inline vertical alignment */
 .form-check-inline {
@@ -1456,18 +1423,6 @@ header {
   background: rgba(107, 163, 255, 0.12);
   color: var(--brand-accent);
   font-weight: 600;
-}
-
-.site-footer a {
-  color: #6BA3FF;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.site-footer a:hover {
-  color: #243140;
-  text-decoration: underline;
 }
 
 /* ===== YEAR TOGGLE CHIPS (Jordvarme compare mode) ===== */
@@ -2323,14 +2278,6 @@ th.sort-active { color: var(--accent-strong); }
 }
 .btn-secondary:hover { background: rgba(29, 78, 216, 0.16); color: var(--accent-strong); }
 
-.site-footer a {
-  color: var(--link-strong);
-  font-weight: 600;
-  text-decoration: underline;
-}
-.site-footer a:hover { color: var(--brand-ink); }
-.site-footer { color: #1f2937; }
-
 /* Explanation on a section for the dot in its tab (see _renderSectionAnomalies) and notes about inconsistent data */
 .section-anomalies { margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
 .section-anomaly { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px;
@@ -2441,7 +2388,6 @@ th.sort-active { color: var(--accent-strong); }
   min-height: var(--target-size-fine);
 }
 .btn-close-drawer { min-width: var(--target-size-fine); }
-.site-footer a { display: inline-block; padding: 8px 4px; }
 @media (pointer: coarse) {
   .btn, .btn-sm, button, .header-tab-button, .sub-nav-btn, .hp-mode-btn, .year-chip,
   .anomaly-item-action, .anomaly-dismiss-btn, .btn-close-drawer, .skip-link, select, summary,
@@ -2449,7 +2395,6 @@ th.sort-active { color: var(--accent-strong); }
     min-height: var(--target-size);
   }
   .btn-close-drawer { min-width: var(--target-size); }
-  .site-footer a { padding: 14px 8px; }
 }
 
 /* Heat tables (Elbil -> Analyse, time-of-use): a figure in every cell, tinted by its value. The tint is capped in app.js (heatTable)
@@ -2474,6 +2419,8 @@ th.sort-active { color: var(--accent-strong); }
 .heat-table thead th { font-weight: 600; }
 .heat-table tbody th { width: 3.5rem; padding-right: 8px; font-weight: 400; text-align: right; }
 .heat-table td { background-color: color-mix(in srgb, var(--heat-color) calc(var(--heat, 0) * 100%), transparent); }
+/* No value (D26/D28): hatched, so a missing figure never reads as a low one */
+.heat-table td.heat-none { color: var(--color-text-muted); background: repeating-linear-gradient(135deg, var(--heat-none) 0 4px, var(--color-surface) 4px 8px); }
 .heat-price { --heat-color: #334155; }
 .heat-ev    { --heat-color: var(--data-ev); }
 

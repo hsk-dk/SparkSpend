@@ -615,7 +615,7 @@ const heatTable = ({ caption, cols, rows, values, cls, maxAlpha = 0.5, fmt, titl
   const head = cols.map(c => `<th scope="col">${c}</th>`).join('');
   const body = rows.map((r, i) => `<tr><th scope="row">${r}</th>` + cols.map((c, j) => {
     const v = values[i][j];
-    return Number.isFinite(v) ? `<td style="--heat:${heat(v)}" title="${title(r, c, v)}">${fmt(v)}</td>` : '<td>–</td>';
+    return Number.isFinite(v) ? `<td style="--heat:${heat(v)}" title="${title(r, c, v)}">${fmt(v)}</td>` : `<td class="heat-none" title="${c} ${r}: ingen data">–</td>`;
   }).join('') + '</tr>').join('');
   return `<table class="heat-table ${cls}"><caption>${caption}</caption><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>`;
 };

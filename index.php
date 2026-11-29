@@ -36,7 +36,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
    <!-- Chart.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.js" integrity="sha384-MH1axGwz/uQzfIcjFdjEfsM0xlf5mmWfAwwggaOh5IPFvgKFGbJ2PZ4VBbgSYBQN" crossorigin="anonymous"></script>
-  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.5.0: tokens and u- classes; do not edit, see includes/useful.css -->
+  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.7.0: tokens and u- classes; do not edit, see includes/useful.css -->
   <link rel="stylesheet" href="<?= asset('includes/useful.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/icons.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/style.css') ?>">
@@ -947,13 +947,17 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <!-- Sync Status Modal -->
   <script defer src="<?= asset('includes/sync-modal.js') ?>"></script>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="footer-content">
-      <p>SparkSpend • <a href="https://useful.dk" target="_blank" rel="noopener noreferrer">Powered by Useful</a></p>
-      <div class="logo">
-        <img src="images/useful-logo.svg" alt="Useful Logo" />
-      </div>
+  <!-- Footer: the shared Useful footer (D31): wordmark and a link home to useful.dk -->
+  <footer class="u-footer">
+    <div class="u-footer__inner">
+      <a class="u-wordmark" href="https://useful.dk" target="_blank" rel="noopener noreferrer" aria-label="Useful, SparkSpend (åbner useful.dk)">
+        <span class="u-wordmark__mark" aria-hidden="true"></span>
+        <span class="u-wordmark__name">Useful</span>
+        <span class="u-wordmark__app">SparkSpend</span>
+      </a>
+      <nav class="u-footer__links" aria-label="Useful">
+        <a class="u-footer__link" href="https://useful.dk" target="_blank" rel="noopener noreferrer">useful.dk</a>
+      </nav>
     </div>
   </footer>
 

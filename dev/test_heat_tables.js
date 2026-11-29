@@ -22,7 +22,7 @@ console.log('the table');
 const days = ['Man', 'Tir', 'Ons'], hours = ['00:00', '01:00'];
 const html = heatTable({ caption: 'Titel', cols: days, rows: hours, values: [[1, 2, null], [0, 4, 4]], cls: 'heat-x', maxAlpha: 0.5, fmt: v => 'f' + v, title: (r, c, v) => `${c} ${r}: ${v}` });
 check('a table with a caption, a column header per weekday and a row header per hour', /<table class="heat-table heat-x"><caption>Titel<\/caption>/.test(html) && (html.match(/<th scope="col">/g) || []).length === 3 && (html.match(/<th scope="row">/g) || []).length === 2);
-check('six cells carry a figure and one is a dash', (html.match(/>f\d<\/td>/g) || []).length === 5 && html.includes('<td>–</td>'), html);
+check('six cells carry a figure and one is a dash', (html.match(/>f\d<\/td>/g) || []).length === 5 && html.includes('<td class="heat-none" title="Ons 00:00: ingen data">–</td>'), html);
 check('the title names the day and the hour: "Tir 00:00: 2"', html.includes('title="Tir 00:00: 2"'));
 const heat = [...html.matchAll(/--heat:([\d.]+)/g)].map(x => Number(x[1]));
 check('the lowest figure gets the faintest tint (0.08), the highest the cap (0.5), and a zero none', heat[0] === 0.08 && heat[heat.length - 1] === 0.5 && heat[2] === 0, heat.join());
