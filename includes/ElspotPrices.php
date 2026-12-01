@@ -301,17 +301,31 @@ final class ElspotPrices
 
     // ─── 3. Residential nettarif from user's DSO ────────────────────────────────
 
-    $nettarifAll = eds_fetch('DatahubPricelist', [
+    // Ask for the residential tariff by name first, like the systemtarif above. The operator's whole price list is long
+    // (real data: 500 rows reach back only to the fortnight before today, because the "Nettarif ..." rows change every
+    // few days in December and the many fee rows start in November) and a list cut at 500 rows would hold just the
+    // newest "Nettarif C" row: the net tariff would be 0 for every date before it (Jan-Sep 2026 priced without net tariff).
+    $nettarifRecords = [];
+    foreach (['Nettarif C', 'Nettarif A lav'] as $_note) {
+        $nettarifRecords = eds_fetch('DatahubPricelist', [
+            'filter'  => json_encode(['GLN_Number' => $gln, 'Note' => $_note]),
+            'columns' => 'Note,' . PRICE_COLUMNS,
+            'limit'   => 100,
+            'sort'    => 'ValidFrom desc',
+        ], EDS_TTL_TARIFF) ?? [];
+        if ($nettarifRecords) break;
+    }
+
+    $nettarifAll = $nettarifRecords ? [] : (eds_fetch('DatahubPricelist', [
         'filter'  => json_encode(['GLN_Number' => $gln]),
         'columns' => 'Note,' . PRICE_COLUMNS,
         'end'     => _yearEnd($end),
         'limit'   => 500,
         'sort'    => 'ValidFrom desc',
-    ], EDS_TTL_TARIFF) ?? [];
+    ], EDS_TTL_TARIFF) ?? []);
 
     $netPatterns     = ['nettarif c', 'nettarif a lav', 'nettarif a'];
-    $nettarifRecords = [];
-    foreach ($netPatterns as $_pat) {
+    foreach ($nettarifRecords ? [] : $netPatterns as $_pat) {
         $candidates = array_values(array_filter($nettarifAll, fn($r) =>
             stripos($r['Note'] ?? '', $_pat) === 0 &&
             stripos($r['Note'] ?? '', 'samplaceret') === false
