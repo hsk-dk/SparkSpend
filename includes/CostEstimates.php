@@ -25,37 +25,17 @@ final class CostEstimates
     }
 
     /**
-     * Mean kr/kWh per calendar year over the daily records, ignoring days without a
-     * price (rate <= 0).
+     * Annual report: estimated heat pump, rest and whole-house cost per year, the sum of the
+     * months (each at its own mean HIGH/LOW rates and monthly allowance, like monthly()).
+     * Rest = house - heat pump - EV (never negative); the EV in the whole-house figure is Monta's price.
      *
-     * @return array<string,float> 'YYYY' => mean
-     */
-    private static function meanByYear(array $dailyRecords): array
-    {
-        $sum = []; $cnt = [];
-        foreach ($dailyRecords as $r) {
-            $rate = (float) $r['kr_kwh'];
-            if (!($rate > 0)) continue;
-            $yr = substr($r['date'], 0, 4);
-            $sum[$yr] = ($sum[$yr] ?? 0.0) + $rate;
-            $cnt[$yr] = ($cnt[$yr] ?? 0) + 1;
-        }
-        $avg = [];
-        foreach ($sum as $yr => $total) $avg[$yr] = $cnt[$yr] > 0 ? $total / $cnt[$yr] : 0.0;
-        return $avg;
-    }
-
-    /**
-     * Annual report: estimated heat pump and whole-house cost per year, priced at that
-     * year's mean HIGH/LOW rates. The monthly allowance is scaled to a full year.
-     * Rest = house - heat pump - EV (never negative); EV is priced at the LOW rate.
-     *
-     * @param array $years [{year, ev:{kwh}, heatpump:{kwh}, hus:{kwh}|null}, ...]
+     * @param array $years [{year, ev:{home_cost}, heatpump:{kwh}, hus:{kwh}|null}, ...]
+     * @param array $monthly ['hp'|'hus'|'ev' => ['YYYY-MM' => kWh]] (ev = home charging)
      * @return array{costs: array<string,array{vp:float,hus:?float}>, complete: bool}
      *         costs[year] only for years that have prices; complete=false when prices were
      *         unavailable (rate-limited) so the result must not be cached.
      */
-    public static function annual(array $years, string $today): array
+    public static function annual(array $years, string $today, array $monthly = []): array
     {
         $area = Config::elspotArea();
         $gln  = Config::elspotGln();
@@ -65,25 +45,36 @@ final class CostEstimates
         $start = min($nums) . '-01-01';
         $high = ElspotPrices::compute($start, $today, $area, $gln, 'high');
         $low  = ElspotPrices::compute($start, $today, $area, $gln, 'low');
-        $highAvg = self::meanByYear($high['daily']);
-        $lowAvg  = self::meanByYear($low['daily']);
-        $highKwhPerYear = Config::elvarmeHighKwhPerMonth() * 12;
+        $highAvg = self::meanByMonth($high['daily']);
+        $lowAvg  = self::meanByMonth($low['daily']);
+        $highKwhPerMonth = Config::elvarmeHighKwhPerMonth();
 
         $costs = [];
         foreach ($years as $y) {
             $key = (string) $y['year'];
-            $hr = $highAvg[$key] ?? 0.0;
-            $lr = $lowAvg[$key]  ?? 0.0;
-            if ($hr <= 0 && $lr <= 0) continue;
-            $vpKwh = (float) ($y['heatpump']['kwh'] ?? 0);
-            $evKwh = (float) ($y['ev']['home_kwh'] ?? $y['ev']['kwh'] ?? 0);   // home charging only: external never passes the house meter
-            $restKwh = $y['hus'] !== null ? max(0.0, (float) ($y['hus']['kwh'] ?? 0) - $vpKwh - $evKwh) : 0.0;
-            $c = ElvarmeCost::cost([
-                'vpKwh' => $vpKwh, 'restKwh' => $restKwh, 'evKwh' => $evKwh,
-                'highRate' => $hr, 'lowRate' => $lr, 'highKwhPerMonth' => $highKwhPerYear,
-            ]);
-            // 'rest' is the model's price of the rest (house meter - heat pump - home EV); 'hus' is the whole house incl. the EV at the low rate
-            $costs[$key] = ['vp' => $c['vpCost'], 'rest' => $y['hus'] !== null ? $c['restCost'] : null, 'hus' => $y['hus'] !== null ? $c['total'] : null];
+            $hasHus = $y['hus'] !== null;
+            // The sum of the months, each priced at its own mean rates with its own monthly allowance: the same model as
+            // Hus > Forbrug (monthly) and Regning, so the three pages add up to the same kr.
+            $vp = 0.0; $rest = 0.0; $priced = false;
+            for ($mm = 1; $mm <= 12; $mm++) {
+                $m = $key . '-' . str_pad((string) $mm, 2, '0', STR_PAD_LEFT);
+                if (!isset($highAvg[$m]) && !isset($lowAvg[$m])) continue;
+                $priced = true;
+                $hpKwh  = (float) ($monthly['hp'][$m]  ?? 0);
+                $evKwh  = (float) ($monthly['ev'][$m]  ?? 0);   // home charging only: external never passes the house meter
+                $husKwh = (float) ($monthly['hus'][$m] ?? 0);
+                $c = ElvarmeCost::cost([
+                    'vpKwh' => $hpKwh, 'restKwh' => $husKwh > 0 ? max(0.0, $husKwh - $evKwh - $hpKwh) : 0.0,
+                    'highRate' => $highAvg[$m] ?? 0.0, 'lowRate' => $lowAvg[$m] ?? 0.0,
+                    'highKwhPerMonth' => $highKwhPerMonth,
+                ]);
+                $vp += $c['vpCost']; $rest += $c['restCost'];
+            }
+            if (!$priced) continue;
+            // 'rest' is the model's price of the rest (house meter - heat pump - home EV); 'hus' is the whole house:
+            // heat pump + rest at the model's price, plus the home EV at what Monta charged (the column beside it).
+            $evCost = (float) ($y['ev']['home_cost'] ?? 0);
+            $costs[$key] = ['vp' => $vp, 'rest' => $hasHus ? $rest : null, 'hus' => $hasHus ? $vp + $rest + $evCost : null];
         }
         return ['costs' => $costs, 'complete' => $high['complete'] && $low['complete']];
     }
@@ -209,6 +200,11 @@ final class CostEstimates
                 'vpKwh' => (float) ($d['hp'] ?? 0), 'restKwh' => (float) ($d['rest'] ?? 0), 'evKwh' => (float) ($d['ev'] ?? 0),
                 'highRate' => $highRate, 'lowRate' => $lowRate, 'highKwhPerMonth' => $allowance,
             ]);
+            // The EV is what Monta charged (the same figure as Regning, Oversigt and the Årsrapport), not the model's price
+            if (isset($d['ev_cost'])) {
+                $c['total'] += (float) $d['ev_cost'] - $c['evCost'];
+                $c['evCost'] = (float) $d['ev_cost'];
+            }
             $out[$key] = ['vp' => $c['vpCost'], 'rest' => $c['restCost'], 'ev' => $c['evCost'], 'total' => $c['total']];
             $tot['vp'] += $c['vpCost']; $tot['rest'] += $c['restCost']; $tot['ev'] += $c['evCost']; $tot['total'] += $c['total'];
         }

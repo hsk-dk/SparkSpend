@@ -35,18 +35,20 @@ final class HousePower
         // EV internal — proportional midnight-split
         $evByDay = [];
         $stmt = $chargesDb->prepare("
-            SELECT startedAt, stoppedAt, COALESCE(consumedKwh, 0) AS kwh
+            SELECT startedAt, stoppedAt, COALESCE(consumedKwh, 0) AS kwh, COALESCE(cost, 0) AS cost
             FROM charges
             WHERE DATE(startedAt) <= ? AND DATE(stoppedAt) >= ?
         ");
         $stmt->execute([$dayEnd, $dayStart]);
+        $evCostByDay = [];   // Monta's price of the home charging: the EV figure in kr is this, not a model estimate
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $splits = DateHelper::splitChargeByDays(
-                $row['startedAt'], $row['stoppedAt'], floatval($row['kwh']), 0.0
+                $row['startedAt'], $row['stoppedAt'], floatval($row['kwh']), floatval($row['cost'])
             );
             foreach ($splits as $day => $slice) {
                 if ($day < $dayStart || $day > $dayEnd) continue;
                 $evByDay[$day] = ($evByDay[$day] ?? 0.0) + $slice['kwh'];
+                $evCostByDay[$day] = ($evCostByDay[$day] ?? 0.0) + $slice['cost'];
             }
         }
 
@@ -69,6 +71,7 @@ final class HousePower
             $hp   = round($hpByDay[$day] ?? 0.0, 2);
             $rest = round(max(0, $hus - $ev - $hp), 2);
             $days[] = ['day' => $day, 'hus' => round($hus, 2), 'ev' => $ev, 'hp' => $hp, 'rest' => $rest,
+                       'ev_cost' => round($evCostByDay[$day] ?? 0.0, 2),
                        'skur' => round($skurByDay[$day] ?? 0.0, 2)];
         }
 
@@ -100,19 +103,21 @@ final class HousePower
         // EV internal monthly — proportional midnight-split
         $evByMonth = [];
         $stmt = $chargesDb->prepare("
-            SELECT startedAt, stoppedAt, COALESCE(consumedKwh, 0) AS kwh
+            SELECT startedAt, stoppedAt, COALESCE(consumedKwh, 0) AS kwh, COALESCE(cost, 0) AS cost
             FROM charges
             WHERE DATE(startedAt) <= ? AND DATE(stoppedAt) >= ?
         ");
         $stmt->execute([$yearEnd, $yearStart]);
+        $evCostByMonth = [];   // Monta's price of the home charging, same as the Regning table
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $splits = DateHelper::splitChargeByDays(
-                $row['startedAt'], $row['stoppedAt'], floatval($row['kwh']), 0.0
+                $row['startedAt'], $row['stoppedAt'], floatval($row['kwh']), floatval($row['cost'])
             );
             foreach ($splits as $day => $slice) {
                 if ($day < $yearStart || $day > $yearEnd) continue;
                 $month = substr($day, 0, 7);
                 $evByMonth[$month] = ($evByMonth[$month] ?? 0.0) + $slice['kwh'];
+                $evCostByMonth[$month] = ($evCostByMonth[$month] ?? 0.0) + $slice['cost'];
             }
         }
 
@@ -130,6 +135,7 @@ final class HousePower
             $rest = round(max(0, $hus - $ev - $hp), 2);
             if ($hus > 0 || $ev > 0 || $hp > 0) {
                 $months[] = ['month' => $key, 'hus' => round($hus, 2), 'ev' => $ev, 'hp' => $hp, 'rest' => $rest,
+                             'ev_cost' => round($evCostByMonth[$key] ?? 0.0, 2),
                              'skur' => round($skurByMonth[$key] ?? 0.0, 2)];
             }
         }
@@ -196,16 +202,23 @@ final class HousePower
                            strftime('%Y', logdate) AS year,
                            MAX(kwh)                AS max_kwh
                     FROM powerloghus
-                    WHERE strftime('%m-%d', logdate) <= ?
                     GROUP BY DATE(logdate)
                 ),
+                -- Dec 31 is read too (the month-day filter is applied last), so January 1 is the counter
+                -- difference from the day before like in the other views. Only a day directly before counts:
+                -- after a gap in the readings (Nov 2021 - Oct 2022) the first day of the new run stays 0.
                 daily_delta AS (
                     SELECT day, year,
-                           COALESCE(MAX(max_kwh - LAG(max_kwh) OVER (PARTITION BY year ORDER BY day), 0), 0) AS kwh
+                           COALESCE(MAX(max_kwh - CASE
+                               WHEN LAG(year) OVER (ORDER BY day) = year
+                                 OR LAG(day) OVER (ORDER BY day) = DATE(day, '-1 day')
+                               THEN LAG(max_kwh) OVER (ORDER BY day)
+                           END, 0), 0) AS kwh
                     FROM daily_max
                 )
                 SELECT year, day, ROUND(kwh, 2) AS kwh
                 FROM daily_delta
+                WHERE strftime('%m-%d', day) <= ?
                 ORDER BY year, day
             ");
             $stmt->execute([$todayMd]);

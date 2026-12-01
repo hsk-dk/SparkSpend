@@ -144,7 +144,22 @@ final class AnnualSummary
         // Estimated VP / whole-house cost per year (elvarme model, server-side).
         $_costsComplete = true;
         try {
-            $_annual = CostEstimates::annual($years, date('Y-m-d'));
+            // The cost is the sum of the months (like Hus > Forbrug monthly and Regning): kWh per month of the meters and of
+            // the home charging, split across midnight the same way as there.
+            $_evMonth = [];
+            $_st = $chargesDb->query("SELECT startedAt, stoppedAt, COALESCE(consumedKwh, 0) AS kwh FROM charges WHERE startedAt IS NOT NULL AND stoppedAt IS NOT NULL");
+            foreach ($_st->fetchAll(PDO::FETCH_ASSOC) as $_row) {
+                foreach (DateHelper::splitChargeByDays($_row['startedAt'], $_row['stoppedAt'], floatval($_row['kwh']), 0.0) as $_day => $_slice) {
+                    $_mon = substr($_day, 0, 7);
+                    $_evMonth[$_mon] = ($_evMonth[$_mon] ?? 0.0) + $_slice['kwh'];
+                }
+            }
+            $_monthly = [
+                'hp'  => PowerlogRepository::lagDeltaByMonth($powerlogDb, 'powerlogjord', $allDataStart, $allDataEnd),
+                'hus' => $husByYear !== null ? PowerlogRepository::lagDeltaByMonth($powerlogDb, 'powerloghus', $allDataStart, $allDataEnd) : [],
+                'ev'  => $_evMonth,
+            ];
+            $_annual = CostEstimates::annual($years, date('Y-m-d'), $_monthly);
             $_costsComplete = $_annual['complete'];
             foreach ($years as &$_y) {
                 $_y['cost'] = $_annual['costs'][(string) $_y['year']] ?? null;
