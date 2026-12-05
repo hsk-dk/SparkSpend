@@ -36,7 +36,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
    <!-- Chart.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.js" integrity="sha384-MH1axGwz/uQzfIcjFdjEfsM0xlf5mmWfAwwggaOh5IPFvgKFGbJ2PZ4VBbgSYBQN" crossorigin="anonymous"></script>
-  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.7.0: tokens and u- classes; do not edit, see includes/useful.css -->
+  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.10.0: tokens and u- classes; do not edit, see includes/useful.css -->
   <link rel="stylesheet" href="<?= asset('includes/useful.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/icons.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/style.css') ?>">
