@@ -1,6 +1,6 @@
 /**
  * The shared Useful design system (hsk-dk/useful-design) as SparkSpend uses it: includes/useful.css is a PINNED copy of
- * dist/useful.css at tag v0.7.0 (commit d4160d8), never edited here; it loads before style.css; SparkSpend's own variables for the
+ * dist/useful.css at tag v0.10.0 (commit 43c0401), never edited here; it loads before style.css; SparkSpend's own variables for the
  * strong text colours are aliases of its tokens; and style.css never redefines a token (it would silently change the meaning of
  * everything that reads it).
  * Upgrading is a deliberate act: copy the new dist/useful.css in, change VERSION and SHA256 below, and read its CHANGELOG.
@@ -17,8 +17,8 @@ function check(name, ok, info = '') {
     fails++; console.log('  FAIL ' + name + ' ' + info);
 }
 
-const VERSION = '0.7.0';
-const SHA256 = '8d80934e9c5f427518347b956a3e2e5b46adb946c87b30ffb9301e1d168f13ba';   // dist/useful.css at v0.7.0, LF line endings
+const VERSION = '0.10.0';
+const SHA256 = 'e231d3154dede5032712af63ab5e23d58d6fc6ed590789b11c08efb16ed501cc';   // dist/useful.css at v0.10.0, LF line endings
 
 const root = path.join(__dirname, '..');
 const raw = f => fs.readFileSync(path.join(root, f), 'utf8').split('\r\n').join('\n');
@@ -29,7 +29,8 @@ const index = raw('index.php');
 console.log('the pinned copy');
 check(`the first line carries the version: useful-design v${VERSION}`, new RegExp(`^/\\*! useful-design v${VERSION.replace(/\./g, '\\.')} `).test(useful), useful.split('\n')[0]);
 check('the file is byte for byte the one at that tag (nobody edited it here)', crypto.createHash('sha256').update(useful).digest('hex') === SHA256, crypto.createHash('sha256').update(useful).digest('hex'));
-check('it fetches nothing from elsewhere (no @import, no @font-face, and url() only in a comment)', !/@import|@font-face/.test(useful) && !/url\(/.test(useful.replace(/\/\*[\s\S]*?\*\//g, '')));
+// From v0.8.0 the wordmark's mark is an inline data: SVG (a mask), which fetches nothing and which the CSP allows (img-src 'self' data:).
+check('it fetches nothing from elsewhere (no @import, no @font-face, and url() only in a comment or as an inline data: image)', !/@import|@font-face/.test(useful) && !/url\((?!"data:image\/)/.test(useful.replace(/\/\*[\s\S]*?\*\//g, '')));
 
 console.log('\nhow it is loaded');
 const posUseful = index.indexOf("asset('includes/useful.css')"), posStyle = index.indexOf("asset('includes/style.css')");

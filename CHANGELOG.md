@@ -6,6 +6,9 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Changed (Useful design v0.10.0)
+- **The pinned copy of the shared design system is now useful-design v0.10.0** (was v0.7.0; tag commit 43c0401). Read the useful-design changelog for 0.8.0, 0.9.0 and 0.10.0: no breaking changes. What SparkSpend sees: the footer's `u-wordmark__mark` is now the tile from the big Useful logo (27 × 20 px, drawn as a mask in `currentcolor`, was 22 × 16 with one slanted stroke the wrong way), and `u-tab` and `u-header__link` change colour and border softly (150 ms, off under reduced motion). The new optional classes (`u-heat-scale--2…4`, `u-segmented`, `u-indicator`, `u-toast`) are not used yet. `includes/useful.css`, `dev/test_useful_css.js` (VERSION, SHA256, and the "fetches nothing" check now allows an inline `data:image` url, which the new mark uses and the CSP already allows), `index.php`, `dev/test_datacolors.js` (comment).
+
 ### Fixed (Oversigt: empty surfaces)
 - **Every Oversigt card had an empty band of 35 px at its bottom.** The invisible "Se detaljer →" hint (it shows on mouse hover only) was the last flex item of the card and reserved a row of its own, plus the gap, whether or not it was shown, and on a phone it never is. It is now out of the flow, top right level with the title (and shows on keyboard focus too, not only on hover): the cards are 297 px high instead of 332 on production.
 - **With "Vis detaljer" the shorter cards had a hole of 160–170 px above their sparkline** (the three cards were as tall as the Elbil card, and the sparkline sat at the bottom). With the detail on, each card is as tall as its own content. `includes/style.css`, `dev/test_overview_compact.js` (27).
