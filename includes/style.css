@@ -2146,6 +2146,10 @@ th.sort-active { color: var(--accent-strong); }
   background: rgba(29, 78, 216, 0.08);
 }
 .btn-secondary:hover { background: rgba(29, 78, 216, 0.16); color: var(--accent-strong); }
+/* ... but not in the blue header: there the sync and filter buttons were blue icons on the blue gradient (about 1.3:1). They look like
+   the other header buttons (Ny Ladning): white icon, white glass. */
+header .btn-secondary { color: var(--color-on-header); background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.3); }
+header .btn-secondary:hover { color: var(--color-on-header); background: rgba(255, 255, 255, 0.3); }
 
 /* Explanation on a section for the dot in its tab (see _renderSectionAnomalies) and notes about inconsistent data */
 .section-anomalies { margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }

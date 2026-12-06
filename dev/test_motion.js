@@ -60,5 +60,9 @@ check('a deleted provider is offered back with Fortryd, without a confirm dialog
     /Api\.post\('create-provider', \{ name \}\)/.test(manage) && !/title: 'Slet udbyder'/.test(manage));
 check('the static delete confirm modal is gone', !index.includes('deleteConfirmModal'));
 
+console.log('\nheader');
+check('the sync and filter buttons in the header are white, not .btn-secondary blue on the blue gradient',
+    /header \.btn-secondary \{ color: var\(--color-on-header\);/.test(css) && /header \.btn-secondary:hover \{ color: var\(--color-on-header\);/.test(css));
+
 console.log('\n' + n + ' checks, ' + fails + ' failed');
 process.exit(fails === 0 ? 0 : 1);
