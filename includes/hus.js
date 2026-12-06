@@ -60,11 +60,9 @@ const husApp = (() => {
         const ctx = canvas.getContext('2d');
 
         // ── Mode buttons ─────────────────────────────────────────────────────
-        document.querySelectorAll('#hus-section .hp-mode-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('#hus-section .hp-mode-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                currentMode = this.dataset.mode;
+        document.querySelectorAll('#hus-section input[name="husMode"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                currentMode = this.value;
                 const isChronological = currentMode === 'compare' || currentMode === 'ytd';
                 periodNav.style.display = isChronological ? 'none' : '';
                 if (yearContainer) yearContainer.style.display = 'none';

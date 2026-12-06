@@ -100,7 +100,7 @@ function _a11ySyncState() {
     document.querySelectorAll('.header-tab-button, .sub-nav-btn').forEach(b => {
         if (b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    document.querySelectorAll('.hp-mode-btn, .year-chip').forEach(b => {
+    document.querySelectorAll('.year-chip').forEach(b => {
         b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false');
     });
 }
@@ -119,7 +119,7 @@ function _a11ySyncState() {
         });
         // The menus and toggles are static; the year chips are made later
         const watch = (selector, options) => document.querySelectorAll(selector).forEach(el => new MutationObserver(_a11ySyncState).observe(el, options));
-        watch('.header-nav, .sub-nav, .hp-mode-nav', { attributes: true, attributeFilter: ['class'], subtree: true });
+        watch('.header-nav, .sub-nav', { attributes: true, attributeFilter: ['class'], subtree: true });
         watch('.year-chip-bar', { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
     });
 })();

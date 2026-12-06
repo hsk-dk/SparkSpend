@@ -45,7 +45,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
 <body>
   <a class="skip-link" href="#main">Spring til indhold</a>
   <!-- Toast notifications (aria-live region for app-wide feedback) -->
-  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div id="toastContainer" class="u-toast-region" role="status" aria-live="polite"></div>
 
   <!-- Modern Tab-Based Navigation Header -->
   <header>
@@ -59,7 +59,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     </div>
 
     <!-- Main Navigation Tabs -->
-    <nav class="header-nav" aria-label="Hovedmenu">
+    <nav class="header-nav u-indicator" aria-label="Hovedmenu">
       <button class="header-tab-button" data-target="oversigt-section">
         <i class="fas fa-gauge-high"></i> <span class="tab-label">Oversigt</span>
       </button>
@@ -340,7 +340,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <h2 class="visually-hidden">Elbil</h2>
 
   <!-- Sub-Navigation -->
-  <nav class="sub-nav" aria-label="Elbil">
+  <nav class="sub-nav u-indicator" aria-label="Elbil">
     <button class="sub-nav-btn" data-sub="elbil-ladninger">
       <i class="fas fa-list"></i> Ladninger
     </button>
@@ -506,23 +506,6 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     </div>
   </div>
   <!-- Delete confirmation modal -->
-  <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-sm">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Bekræft sletning</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Luk"></button>
-        </div>
-        <div class="modal-body">
-          <p>Er du sikker på, at du vil slette denne ladning?</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuller</button>
-          <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Slet</button>
-        </div>
-      </div>
-    </div>
-  </div>
   <!-- Slut på modaler -->
 
   <!-- Sub-section: Analyse -->
@@ -549,11 +532,12 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     <!-- Cost Analytics Card -->
     <div class="card p-4 mt-4">
       <h3>Omkostningsanalyse</h3>
-      <div class="hp-mode-nav mb-3" role="group" aria-label="Gruppér omkostninger">
-        <button class="hp-mode-btn" data-grouping="day">Pr. dag</button>
-        <button class="hp-mode-btn active" data-grouping="week">Pr. uge</button>
-        <button class="hp-mode-btn" data-grouping="month">Pr. måned</button>
-      </div>
+      <fieldset class="hp-mode-nav u-segmented u-indicator mb-3">
+        <legend class="u-visually-hidden">Gruppér omkostninger</legend>
+        <label class="u-segmented__option"><input type="radio" name="costGrouping" value="day">Pr. dag</label>
+        <label class="u-segmented__option"><input type="radio" name="costGrouping" value="week" checked>Pr. uge</label>
+        <label class="u-segmented__option"><input type="radio" name="costGrouping" value="month">Pr. måned</label>
+      </fieldset>
       <div class="row">
         <div class="col-md-6">
           <div id="costTrendChart"></div>
@@ -581,12 +565,13 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     <div class="card p-4 mt-4" id="touHeatmapCard">
       <h3>Elspot-tidsmønster</h3>
       <p class="text-muted small mb-2">Gennemsnitlig elpris (kr/kWh inkl. afgifter) og dine ladninger fordelt på time og ugedag.</p>
-      <div class="hp-mode-nav mb-3" id="touPeriodNav" role="group" aria-label="Periode">
-        <button class="hp-mode-btn" data-tou-days="30">30 dage</button>
-        <button class="hp-mode-btn active" data-tou-days="90">90 dage</button>
-        <button class="hp-mode-btn" data-tou-days="180">6 mdr</button>
-        <button class="hp-mode-btn" data-tou-days="365">1 år</button>
-      </div>
+      <fieldset class="hp-mode-nav u-segmented u-indicator mb-3" id="touPeriodNav">
+        <legend class="u-visually-hidden">Periode</legend>
+        <label class="u-segmented__option"><input type="radio" name="touDays" value="30">30 dage</label>
+        <label class="u-segmented__option"><input type="radio" name="touDays" value="90" checked>90 dage</label>
+        <label class="u-segmented__option"><input type="radio" name="touDays" value="180">6 mdr</label>
+        <label class="u-segmented__option"><input type="radio" name="touDays" value="365">1 år</label>
+      </fieldset>
       <div id="touHeatmapContainer">
         <p class="text-muted small">Kræver elspot-konfiguration (ELSPOT_AREA + ELSPOT_GLN).</p>
       </div>
@@ -619,10 +604,11 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     <div class="card p-4 mb-4">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <h3 class="mb-0">År-over-år forbrug</h3>
-        <div class="hp-mode-nav" role="group" aria-label="Vis i kWh eller kr">
-          <button class="hp-mode-btn active" id="evCompareKwhBtn">kWh</button>
-          <button class="hp-mode-btn" id="evCompareCostBtn">kr</button>
-        </div>
+        <fieldset class="hp-mode-nav u-segmented u-indicator">
+          <legend class="u-visually-hidden">Vis i kWh eller kr</legend>
+          <label class="u-segmented__option"><input type="radio" name="evCompareMetric" value="kwh" checked>kWh</label>
+          <label class="u-segmented__option"><input type="radio" name="evCompareMetric" value="cost">kr</label>
+        </fieldset>
       </div>
       <div id="evYearToggleContainer" role="group" aria-label="Vælg år" class="year-chip-bar mb-3" style="display:none"></div>
       <div style="position:relative; min-height:220px">
@@ -707,12 +693,13 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
 
   <div class="card p-4">
     <h3>Jordvarmeforbrug</h3>
-    <div class="hp-mode-nav mb-3" role="group" aria-label="Visning">
-      <button class="hp-mode-btn active" data-mode="daily">Daglig</button>
-      <button class="hp-mode-btn" data-mode="monthly">Månedlig</button>
-      <button class="hp-mode-btn" data-mode="compare">Sammenligning</button>
-      <button class="hp-mode-btn" data-mode="ytd">År til dato</button>
-    </div>
+    <fieldset class="hp-mode-nav u-segmented u-indicator mb-3">
+      <legend class="u-visually-hidden">Visning</legend>
+      <label class="u-segmented__option"><input type="radio" name="hpMode" value="daily" checked>Daglig</label>
+      <label class="u-segmented__option"><input type="radio" name="hpMode" value="monthly">Månedlig</label>
+      <label class="u-segmented__option"><input type="radio" name="hpMode" value="compare">Sammenligning</label>
+      <label class="u-segmented__option"><input type="radio" name="hpMode" value="ytd">År til dato</label>
+    </fieldset>
 
     <!-- Year toggle chips (compare mode only, populated by JS) -->
     <div id="yearToggleContainer" role="group" aria-label="Vælg år" class="year-chip-bar" style="display:none"></div>
@@ -744,7 +731,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <h2 class="visually-hidden">Hus</h2>
 
   <!-- Sub-Navigation -->
-  <nav class="sub-nav" aria-label="Hus">
+  <nav class="sub-nav u-indicator" aria-label="Hus">
     <button class="sub-nav-btn" data-sub="hus-forbrug">
       <i class="fas fa-bolt"></i> Forbrug
     </button>
@@ -757,12 +744,13 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <div id="hus-forbrug" class="sub-section active">
     <div class="card p-4">
       <h3>Husforbrug</h3>
-      <div class="hp-mode-nav mb-3" role="group" aria-label="Visning">
-        <button class="hp-mode-btn active" data-mode="daily">Daglig</button>
-        <button class="hp-mode-btn" data-mode="monthly">Månedlig</button>
-        <button class="hp-mode-btn" data-mode="compare">Sammenligning</button>
-        <button class="hp-mode-btn" data-mode="ytd">År til dato</button>
-      </div>
+      <fieldset class="hp-mode-nav u-segmented u-indicator mb-3">
+        <legend class="u-visually-hidden">Visning</legend>
+        <label class="u-segmented__option"><input type="radio" name="husMode" value="daily" checked>Daglig</label>
+        <label class="u-segmented__option"><input type="radio" name="husMode" value="monthly">Månedlig</label>
+        <label class="u-segmented__option"><input type="radio" name="husMode" value="compare">Sammenligning</label>
+        <label class="u-segmented__option"><input type="radio" name="husMode" value="ytd">År til dato</label>
+      </fieldset>
 
       <!-- Year toggle chips (compare/ytd only, populated by JS) -->
       <div id="husYearToggleContainer" role="group" aria-label="Vælg år" class="year-chip-bar" style="display:none"></div>
@@ -842,10 +830,11 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <div class="card p-4">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
       <h3 class="mb-0">Årsrapport</h3>
-      <div class="hp-mode-nav" role="group" aria-label="Vis i kWh eller kr">
-        <button class="hp-mode-btn active" id="annualKwhBtn">kWh</button>
-        <button class="hp-mode-btn" id="annualKrBtn">kr</button>
-      </div>
+      <fieldset class="hp-mode-nav u-segmented u-indicator">
+        <legend class="u-visually-hidden">Vis i kWh eller kr</legend>
+        <label class="u-segmented__option"><input type="radio" name="annualMetric" value="kwh" checked>kWh</label>
+        <label class="u-segmented__option"><input type="radio" name="annualMetric" value="kr">kr</label>
+      </fieldset>
     </div>
     <p class="text-muted mb-3">Samlet energiforbrug pr. kalenderår på tværs af el-bil, jordvarme og hus.</p>
     <div id="annualLoading" class="text-muted py-3">Indlæser…</div>

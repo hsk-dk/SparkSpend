@@ -293,11 +293,9 @@
             M.tou.fetchTouHeatmap();
 
             // Period selector for TOU heatmap
-            document.querySelectorAll('#touPeriodNav [data-tou-days]').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    document.querySelectorAll('#touPeriodNav .hp-mode-btn').forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                    M.tou.fetchTouHeatmap(parseInt(this.dataset.touDays, 10));
+            document.querySelectorAll('#touPeriodNav input[name="touDays"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    M.tou.fetchTouHeatmap(parseInt(this.value, 10));
                 });
             });
         }

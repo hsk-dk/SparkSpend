@@ -350,57 +350,81 @@ function _handleAuthExpiry() {
 // ============================================================================
 
 /**
- * Show a transient toast notification in the corner of the screen.
+ * Show a short confirmation of something the user just did: useful-design u-toast (D16).
  *
- * Toasts are the app-wide way to confirm async actions (sync, save, delete)
- * that close a modal and would otherwise leave the user without feedback.
- * The container is an aria-live region so screen readers announce the message.
+ * Toasts are the app-wide way to confirm async actions (sync, save, delete) that close a modal and would otherwise leave the
+ * user without feedback. The region (#toastContainer, role="status") is an aria-live region, so screen readers announce it.
+ * At most one action, such as "Fortryd". The toast stays while the pointer or focus is on it; a toast with an action stays
+ * 8 s, others 5 s. An error stays until it is closed, so it can be read.
  *
- * @param {string} message - Text to show (plain text; HTML is escaped)
- * @param {'success'|'danger'|'info'} [type='success'] - Visual variant
- * @param {number} [durationMs=3500] - Auto-dismiss delay (0 = sticky)
+ * @param {string} message - Text to show (plain text, set with textContent)
+ * @param {'success'|'danger'|'info'} [type='success'] - 'danger' makes it stay until closed
+ * @param {number|{durationMs?: number, action?: {label: string, run: Function}}} [opts] - delay in ms (0 = sticky), or options
+ * @returns {{dismiss: Function}}
  */
-const showToast = (message, type = 'success', durationMs = 3500) => {
-  let container = document.getElementById('toastContainer');
-  if (!container) {
+const showToast = (message, type = 'success', opts = {}) => {
+  if (typeof opts === 'number') opts = { durationMs: opts };
+  const action = opts.action || null;
+  const durationMs = opts.durationMs ?? (type === 'danger' ? 0 : (action ? 8000 : 5000));
+
+  let region = document.getElementById('toastContainer');
+  if (!region) {
     // Self-heal if the markup is missing so callers never crash.
-    container = document.createElement('div');
-    container.id = 'toastContainer';
-    container.className = 'toast-container';
-    container.setAttribute('role', 'status');
-    container.setAttribute('aria-live', 'polite');
-    container.setAttribute('aria-atomic', 'false');
-    document.body.appendChild(container);
+    region = document.createElement('div');
+    region.id = 'toastContainer';
+    region.className = 'u-toast-region';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+    document.body.appendChild(region);
   }
 
-  const icons = {
-    success: 'fa-circle-check',
-    danger:  'fa-circle-exclamation',
-    info:    'fa-circle-info',
-  };
   const toast = document.createElement('div');
-  toast.className = `spark-toast spark-toast-${type}`;
-  toast.innerHTML =
-    `<i class="fas ${icons[type] || icons.info} spark-toast-icon" aria-hidden="true"></i>` +
-    `<span class="spark-toast-msg">${escapeHtml(String(message))}</span>` +
-    `<button type="button" class="spark-toast-close" aria-label="Luk besked">` +
-      `<i class="fas fa-times" aria-hidden="true"></i></button>`;
+  toast.className = 'u-toast';
+  const msg = document.createElement('span');
+  msg.className = 'u-toast__message';
+  msg.textContent = String(message);
+  toast.append(msg);
 
+  let timer = null;
+  let gone = false;
   const dismiss = () => {
-    toast.classList.remove('spark-toast-in');
-    toast.classList.add('spark-toast-out');
-    // Remove after the CSS transition; fall back to a timer if none runs.
+    if (gone) return;
+    gone = true;
+    clearTimeout(timer);
+    toast.classList.add('u-toast--leaving');
+    // Remove after the leave animation; the timer covers reduced motion and a hidden page, where no animationend may come.
     const done = () => toast.remove();
-    toast.addEventListener('transitionend', done, { once: true });
+    toast.addEventListener('animationend', done, { once: true });
     setTimeout(done, 400);
   };
 
-  toast.querySelector('.spark-toast-close').addEventListener('click', dismiss);
-  container.appendChild(toast);
-  // Force reflow so the enter transition plays.
-  requestAnimationFrame(() => toast.classList.add('spark-toast-in'));
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'u-toast__action';
+    b.textContent = action.label;
+    b.addEventListener('click', () => { dismiss(); action.run(); });
+    toast.append(b);
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'u-toast__action u-toast__close';
+  close.setAttribute('aria-label', 'Luk besked');
+  close.textContent = '\u00d7';
+  close.addEventListener('click', dismiss);
+  toast.append(close);
 
-  if (durationMs > 0) setTimeout(dismiss, durationMs);
+  region.append(toast);
+
+  if (durationMs > 0) {
+    const start = () => { clearTimeout(timer); timer = setTimeout(dismiss, durationMs); };
+    const stop = () => clearTimeout(timer);
+    toast.addEventListener('pointerenter', stop);
+    toast.addEventListener('pointerleave', start);
+    toast.addEventListener('focusin', stop);
+    toast.addEventListener('focusout', start);
+    start();
+  }
   return { dismiss };
 };
 

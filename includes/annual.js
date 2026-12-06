@@ -54,17 +54,11 @@ const annualApp = (() => {
         if (!loadingEl || !contentEl) return;
 
         // Wire kWh / kr toggle
-        document.getElementById('annualKwhBtn')?.addEventListener('click', () => {
-            _mode = 'kwh';
-            document.getElementById('annualKwhBtn')?.classList.add('active');
-            document.getElementById('annualKrBtn')?.classList.remove('active');
-            if (_data) _renderChart(_data);
-        });
-        document.getElementById('annualKrBtn')?.addEventListener('click', () => {
-            _mode = 'kr';
-            document.getElementById('annualKrBtn')?.classList.add('active');
-            document.getElementById('annualKwhBtn')?.classList.remove('active');
-            if (_data) _renderChart(_data);
+        document.querySelectorAll('input[name="annualMetric"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                _mode = this.value;
+                if (_data) _renderChart(_data);
+            });
         });
 
         loadingEl.innerHTML = 'Indlæser…';

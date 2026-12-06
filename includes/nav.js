@@ -43,6 +43,15 @@ const SparkNav = (() => {
         });
     }
 
+    // On a first visit nothing is saved yet: the sub-page shown is the one marked active in the markup, and its button
+    // must say so too (before, no pill was chosen until the user clicked one, and the sliding indicator had nothing to sit under).
+    function _markShownSub(sectionId) {
+        const section = document.getElementById(sectionId);
+        if (!section || section.querySelector('.sub-nav-btn.active')) return;
+        const shown = section.querySelector('.sub-section.active');
+        if (shown) section.querySelector(`.sub-nav-btn[data-sub="${shown.id}"]`)?.classList.add('active');
+    }
+
     // -------------------------------------------------------------------------
     // Main tab switching
     // -------------------------------------------------------------------------
@@ -91,6 +100,7 @@ const SparkNav = (() => {
                 document.getElementById(savedSub).classList.add('active');
                 elbilSection?.querySelector(`.sub-nav-btn[data-sub="${savedSub}"]`)?.classList.add('active');
             }
+            _markShownSub('elbil-section');
             if (!elbilLoaded) {
                 elbilLoaded = true;
                 afterLayout(() => window.elbilApp?.init());
@@ -114,6 +124,7 @@ const SparkNav = (() => {
                 document.getElementById(savedHusSub).classList.add('active');
                 husSection?.querySelector(`.sub-nav-btn[data-sub="${savedHusSub}"]`)?.classList.add('active');
             }
+            _markShownSub('hus-section');
             // Init whichever hus sub-tab is currently active
             _lazyInitHusSub();
             _resizeSection('hus-section');

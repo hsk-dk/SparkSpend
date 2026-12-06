@@ -17,7 +17,7 @@
     // Cost analytics
     // -------------------------------------------------------------------------
     function fetchCostAnalytics() {
-        const groupBy = document.querySelector('button[data-grouping].active')?.dataset.grouping || 'week';
+        const groupBy = document.querySelector('input[name="costGrouping"]:checked')?.value || 'week';
         const params  = new URLSearchParams({ filter: S.filterEl.value, dateRange: S.dateRangeEl.value, groupBy, showZeroKwh: S.showZeroKwhEl.checked });
         Api.get('charge-analytics', params)
             .then(_renderCostAnalytics)
@@ -231,12 +231,8 @@
     }
 
     function bind() {
-        document.querySelectorAll('button[data-grouping]').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('button[data-grouping]').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                fetchCostAnalytics();
-            });
+        document.querySelectorAll('input[name="costGrouping"]').forEach(radio => {
+            radio.addEventListener('change', fetchCostAnalytics);
         });
     }
 
