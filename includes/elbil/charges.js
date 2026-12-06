@@ -15,6 +15,9 @@
     let _sortDir = 'desc';
     const _PAGE_SIZE  = 50;
     let   _visibleRows = _PAGE_SIZE;
+    // The external charge as it was when its edit dialog opened (the row's own values, datetime in UTC ISO): what "Fortryd"
+    // puts back after an edit or a delete. Every column of ext_charges is here; the routes keep the time to the minute, as a save does.
+    let _extOriginal = null;
 
     async function fetchCharges() {
         const params = new URLSearchParams({
@@ -298,6 +301,7 @@
             document.getElementById('internalVehicleId').value   = vehicleId;
             bootstrap.Modal.getOrCreateInstance(document.getElementById('internalChargeModal')).show();
         } else if (source === 'external') {
+            _extOriginal = { id, vehicleId, providerId, datetime, kwh, pris };
             document.getElementById('externalChargeId').value    = id;
             document.getElementById('externalVehicleId').value   = vehicleId;
             document.getElementById('externalProviderId').value  = providerId;
@@ -341,12 +345,37 @@
             };
             await Api.post('update-ext-charge', payload);
             bootstrap.Modal.getInstance(document.getElementById('externalChargeModal')).hide();
-            appUtils.showToast('Ekstern ladning opdateret', 'success');
-            fetchCharges();
-            M.analytics.fetchVehicleComparison();
-            M.analytics.fetchProviderStats();
-            window.SparkEvents?.dispatchEvent(new Event('charge:saved'));
+            const before = _restorable(_extOriginal) ? { ..._extOriginal } : null;
+            appUtils.showToast('Ekstern ladning opdateret', 'success', before ? {
+                action: { label: 'Fortryd', run: () => _undo(() => Api.post('update-ext-charge', before), 'Ændringen er fortrudt') },
+            } : {});
+            _afterChargeChange();
         } catch (err) { appUtils.showFormMessage('externalChargeMsg', err.message, 'danger'); }
+    }
+
+    /** Everything a charge needs to be written back: a vehicle and a provider (the routes refuse a charge without them). */
+    function _restorable(c) {
+        return !!c && Number.isFinite(c.vehicleId) && c.vehicleId > 0 && Number.isFinite(c.providerId) && c.providerId > 0
+            && !!c.datetime && Number.isFinite(c.kwh) && Number.isFinite(c.pris);
+    }
+
+    /** Reload everything that shows charges after one was created, changed or deleted. */
+    function _afterChargeChange() {
+        fetchCharges();
+        M.analytics.fetchVehicleComparison();
+        M.analytics.fetchProviderStats();
+        window.SparkEvents?.dispatchEvent(new Event('charge:saved'));
+    }
+
+    /** "Fortryd" on a toast: write the charge back as it was. */
+    async function _undo(write, doneText) {
+        try {
+            await write();
+            appUtils.showToast(doneText, 'success');
+            _afterChargeChange();
+        } catch (err) {
+            appUtils.showToast(`Kunne ikke fortryde: ${err.message}`, 'danger');
+        }
     }
 
     async function _submitCreateCharge(e) {
@@ -425,22 +454,33 @@
         }
     }
 
+    // Delete at once and offer "Fortryd" (D16) instead of asking first: the charge is created again from the values it had.
+    // A charge that could not be written back (no vehicle or provider) is still confirmed first.
     async function _deleteExternalCharge() {
         const id = document.getElementById('externalChargeId').value;
-        const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteConfirmModal'));
-        document.getElementById('deleteConfirmBtn').onclick = async () => {
-            confirmModal.hide();
-            try {
-                await Api.post('delete-ext-charge', { id });
-                bootstrap.Modal.getInstance(document.getElementById('externalChargeModal')).hide();
-                appUtils.showToast('Ladningen er slettet', 'success');
-                fetchCharges();
-                M.analytics.fetchVehicleComparison();
-                M.analytics.fetchProviderStats();
-                window.SparkEvents?.dispatchEvent(new Event('charge:saved'));
-            } catch (err) { appUtils.showFormMessage('externalChargeMsg', err.message, 'danger'); }
-        };
-        confirmModal.show();
+        const before = _extOriginal && String(_extOriginal.id) === String(id) && _restorable(_extOriginal) ? { ..._extOriginal } : null;
+        if (!before) {
+            const ok = await appUtils.confirmDialog({
+                title: 'Bekræft sletning',
+                message: 'Er du sikker på, at du vil slette denne ladning?',
+                confirmLabel: 'Slet',
+            });
+            if (!ok) return;
+        }
+        try {
+            await Api.post('delete-ext-charge', { id });
+            bootstrap.Modal.getInstance(document.getElementById('externalChargeModal')).hide();
+            appUtils.showToast('Ladningen er slettet', 'success', before ? {
+                action: {
+                    label: 'Fortryd',
+                    run: () => _undo(() => Api.post('create-ext-charge', {
+                        vehicleId: before.vehicleId, providerId: before.providerId,
+                        chargeDateTime: before.datetime, kwh: before.kwh, pris: before.pris,
+                    }), 'Ladningen er gendannet'),
+                },
+            } : {});
+            _afterChargeChange();
+        } catch (err) { appUtils.showFormMessage('externalChargeMsg', err.message, 'danger'); }
     }
 
 

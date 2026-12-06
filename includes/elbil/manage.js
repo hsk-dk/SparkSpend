@@ -172,21 +172,33 @@
         } catch (e) { _showManageMsg(e.message); }
     }
 
+    // Delete at once and offer "Fortryd" (D16) instead of asking first. Only a provider no charge uses can be deleted (the route
+    // refuses the rest), and a provider is only its name, so creating it again loses nothing but the id.
     async function deleteProvider(id) {
-        const ok = await appUtils.confirmDialog({
-            title: 'Slet udbyder',
-            message: 'Slet denne udbyder?',
-            confirmLabel: 'Slet',
-        });
-        if (!ok) return;
+        const name = S.providers.find(p => p.id == id)?.providerName || '';
         try {
             await Api.post('delete-provider', { id });
             S.providers = S.providers.filter(p => p.id != id);
             _renderManageProviders(S.providers);
             M.main._populateProviderSelects();
             _showManageMsg('Udbyder slettet', 'success');
-            appUtils.showToast('Udbyder slettet', 'success');
+            appUtils.showToast('Udbyder slettet', 'success', name ? {
+                action: { label: 'Fortryd', run: () => _restoreProvider(name) },
+            } : {});
         } catch (e) { _showManageMsg(e.message); }
+    }
+
+    async function _restoreProvider(name) {
+        try {
+            const data = await Api.post('create-provider', { name });
+            S.providers.push({ id: data.id, providerName: data.providerName });
+            S.providers.sort((a, b) => a.providerName.localeCompare(b.providerName, 'da'));
+            _renderManageProviders(S.providers);
+            M.main._populateProviderSelects();
+            appUtils.showToast('Udbyderen er gendannet', 'success');
+        } catch (e) {
+            appUtils.showToast(`Kunne ikke fortryde: ${e.message}`, 'danger');
+        }
     }
 
     M.manage = { _showManageMsg, openManageModal, _renderManageVehicles, _renderManageProviders, startEditVehicle, cancelEditVehicle, saveVehicle, startEditProvider, cancelEditProvider, saveProvider, createProvider, deleteProvider };

@@ -69,8 +69,8 @@ check('and the page does not load one', !preg_match('~chartjs-plugin~', file_get
 echo "\nJordvarme: a view switch must not re-render the old rows\n";
 // Cost and weather answers re-render from lastKwhData; after a switch (ytd -> monthly ...) it still holds the old view's rows,
 // which have another shape: "reading 'month'" / "reading 'slice'". The click handler clears it before it fetches.
-check('the mode-button handler clears lastKwhData before fetchAndRender()',
-    (bool) preg_match('/currentMode\s*=\s*this\.dataset\.mode;.*?lastKwhData\s*=\s*null;.*?fetchAndRender\(\)/s', $src['includes/jordvarme.js']));
+check('the view switch clears lastKwhData before fetchAndRender()',
+    (bool) preg_match('/currentMode\s*=\s*this\.value;.*?lastKwhData\s*=\s*null;.*?fetchAndRender\(\)/s', $src['includes/jordvarme.js']));
 
 echo "\nAccessibility: landmarks, names, text alternatives\n";
 $index = file_get_contents("$root/index.php");
@@ -82,11 +82,13 @@ foreach (['oversigt', 'elbil', 'jordvarme', 'hus', 'aarsrapport'] as $page) {
     check("the $page page starts with a visually hidden h2 (the h3s of its cards no longer jump from the h1)",
         (bool) preg_match('~<section id="' . $page . '-section" class="tab-section">\s*<h2 class="visually-hidden">~', $index));
 }
-check('the three menus have names (Hovedmenu, Elbil, Hus)', substr_count($index, '<nav class="header-nav" aria-label="Hovedmenu">') === 1
-    && substr_count($index, '<nav class="sub-nav" aria-label="Elbil">') === 1 && substr_count($index, '<nav class="sub-nav" aria-label="Hus">') === 1);
+check('the three menus have names (Hovedmenu, Elbil, Hus)', substr_count($index, '<nav class="header-nav u-indicator" aria-label="Hovedmenu">') === 1
+    && substr_count($index, '<nav class="sub-nav u-indicator" aria-label="Elbil">') === 1 && substr_count($index, '<nav class="sub-nav u-indicator" aria-label="Hus">') === 1);
 check('the overview cards are headings (level 3)', substr_count($index, 'class="dash-title" role="heading" aria-level="3"') === 3);
-check('every group of view buttons (.hp-mode-nav) is a named group', preg_match_all('~class="hp-mode-nav[^"]*"[^>]*>~', $index, $groups) === 6
-    && count(array_filter($groups[0], fn($g) => str_contains($g, 'role="group" aria-label="'))) === 6, json_encode($groups[0] ?? []));
+// A u-segmented choice (useful-design): a fieldset of real radio buttons, named by a hidden legend, one name per group
+check('every view choice (.hp-mode-nav) is a fieldset of radio buttons named by a legend',
+    preg_match_all('~<fieldset class="hp-mode-nav u-segmented u-indicator[^"]*"[^>]*>\s*<legend class="u-visually-hidden">[^<]+</legend>((?:\s*<label class="u-segmented__option"><input type="radio" name="(\w+)"[^>]*>[^<]+</label>)+)\s*</fieldset>~', $index, $groups) === 6
+    && count(array_unique($groups[2])) === 6 && substr_count($index, 'class="hp-mode-nav') === 6, json_encode($groups[2] ?? []));
 check('the year chip bars are named groups', substr_count($index, 'role="group" aria-label="Vælg år" class="year-chip-bar') === 3);
 check('a11y.js is loaded after api.js and before the first module, so its chart plugin exists before any chart',
     strpos($index, 'includes/a11y.js') !== false && strpos($index, 'includes/api.js') < strpos($index, 'includes/a11y.js') && strpos($index, 'includes/a11y.js') < strpos($index, 'includes/nav.js'));

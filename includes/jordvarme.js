@@ -83,11 +83,9 @@ const jordvarmeApp = (() => {
         let lastKwhData      = null;
 
         // ── Mode buttons ─────────────────────────────────────────────────────
-        document.querySelectorAll('#jordvarme-section .hp-mode-btn').forEach(btn => {
-            btn.addEventListener("click", function () {
-                document.querySelectorAll('#jordvarme-section .hp-mode-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                currentMode = this.dataset.mode;
+        document.querySelectorAll('#jordvarme-section input[name="hpMode"]').forEach(radio => {
+            radio.addEventListener("change", function () {
+                currentMode = this.value;
                 const isChronological = currentMode === "compare" || currentMode === "ytd";
                 periodNav.style.display = isChronological ? "none" : "";
                 if (!isChronological && yearContainer) yearContainer.style.display = "none";

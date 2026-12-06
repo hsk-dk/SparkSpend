@@ -244,19 +244,11 @@
 
     function bind() {
         // Year-over-year metric toggle
-        document.getElementById('evCompareKwhBtn')?.addEventListener('click', function () {
-            if (evYearMetric === 'kwh') return;
-            evYearMetric = 'kwh';
-            this.classList.add('active');
-            document.getElementById('evCompareCostBtn')?.classList.remove('active');
-            if (evYearCompareData) _renderEvYearChart(evYearCompareData);
-        });
-        document.getElementById('evCompareCostBtn')?.addEventListener('click', function () {
-            if (evYearMetric === 'cost') return;
-            evYearMetric = 'cost';
-            this.classList.add('active');
-            document.getElementById('evCompareKwhBtn')?.classList.remove('active');
-            if (evYearCompareData) _renderEvYearChart(evYearCompareData);
+        document.querySelectorAll('input[name="evCompareMetric"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                evYearMetric = this.value;
+                if (evYearCompareData) _renderEvYearChart(evYearCompareData);
+            });
         });
     }
 
