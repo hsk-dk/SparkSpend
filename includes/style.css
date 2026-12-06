@@ -1392,6 +1392,8 @@ body > .u-footer { margin-top: auto; position: relative; z-index: 10; }
 /* ===== VIEW SELECTOR (Daglig / Månedlig / ...) ===== */
 /* useful-design u-segmented with u-indicator: the chosen fill glides to the new choice (D16). Only the placement is SparkSpend's. */
 .hp-mode-nav { align-self: flex-start; width: fit-content; max-width: 100%; }
+/* The form-label rule above (label { margin-top: 15px; margin-bottom: 8px }) must not push the options down inside the box */
+.u-segmented__option { margin: 0; }
 
 /* ===== YEAR TOGGLE CHIPS (Jordvarme compare mode) ===== */
 

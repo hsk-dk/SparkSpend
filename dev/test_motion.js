@@ -38,6 +38,7 @@ check('a first visit marks the shown sub-page\'s button (so the indicator has so
     (nav.match(/_markShownSub\('(elbil|hus)-section'\)/g) || []).length === 2);
 const segs = index.match(/<fieldset class="hp-mode-nav u-segmented u-indicator[^"]*"/g) || [];
 check('six view choices are u-segmented u-indicator', segs.length === 6 && !index.includes('hp-mode-btn'));
+check('the generic label margins do not reach the options (they made the box 23 px too tall)', /\.u-segmented__option \{ margin: 0; \}/.test(css));
 check('each choice starts with one option checked', [...index.matchAll(/<fieldset class="hp-mode-nav[\s\S]*?<\/fieldset>/g)].every(m => (m[0].match(/ checked>/g) || []).length === 1));
 
 console.log('\ntoast');
