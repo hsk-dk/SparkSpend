@@ -6,6 +6,10 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Fixed (Monta sync: "Could not get an access token: HTTP 0")
+- **A token request that got no answer at all said only "HTTP 0"**, which hides the cause (DNS, TLS/CA bundle, proxy, firewall, timeout) and reads like Monta rejected the credentials. The message is now "Could not get an access token: no answer from Monta (cURL error N: ...)", so sync_log, the cron log and the status on the page say what went wrong. The client secret never appears in it.
+- **The token request is retried like the charges pages** (3 attempts, 2 s then 4 s back-off) when there is no answer or a 5xx, so a short network blip no longer fails the run. The charges log line now carries the cURL error number too. `includes/MontaClient.php`, `dev/test_monta_sync.php` (+6 checks).
+
 ### Changed (motion: the v0.10.0 animations, D16)
 - **The chosen item's mark glides to the new one** in the header menu (white underline) and the Elbil and Hus sub-menus (the dark bar under the filled pill): `u-indicator` on `.header-nav` and `.sub-nav`, 250 ms. Pure CSS (anchor positioning) from the `aria-current` that `a11y.js` already sets; without support, with reduced motion and in high contrast the item keeps its own static mark.
 - **The six view choices are now `u-segmented u-indicator`** (Daglig / Månedlig / Sammenligning / År til dato on Jordvarme and Hus, Pr. dag / uge / måned, the TOU period, kWh / kr on Sammenligning and Årsrapport): real radio buttons in a fieldset named by a hidden legend, so arrow keys work, and the blue fill glides to the new choice. The handlers listen for `change`; `.hp-mode-btn` and its `aria-pressed` are gone. `.u-segmented__option { margin: 0 }` keeps the app's generic form-label margins (15 px above, 8 px below) out of the box, which made it 23 px too tall.
