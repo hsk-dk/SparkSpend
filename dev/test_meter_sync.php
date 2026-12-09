@@ -86,6 +86,32 @@ $thrown = null;
 try { MeterSync::store($db4, 'users; DROP TABLE x', [['logdate' => 'a', 'kwh' => 1]], $log); } catch (\InvalidArgumentException $e) { $thrown = true; }
 check('store() refuses a table that is not one of the two meter tables', $thrown === true);
 
+echo "a locked database (another job is writing)\n";
+// Two connections to one file, like the heat pump and house jobs at the top of the hour.
+$file = tempnam(sys_get_temp_dir(), 'meter') . '.db';
+$open = function () use ($file): PDO {
+    $d = new PDO('sqlite:' . $file); $d->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $d->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC); $d->exec('PRAGMA journal_mode=WAL'); return $d;
+};
+$a = $open(); ob_start(); MigrationRunner::run($a, __DIR__ . '/../migrations/powerlog'); ob_end_clean();
+$b = $open(); $b->exec('PRAGMA busy_timeout=0');
+MeterSync::run($b, $def, fakeSource($hours(2, '2026-06-01 00:00:00')), $log);
+$a->exec('BEGIN IMMEDIATE'); $a->exec("INSERT INTO powerloghus (logdate, kwh) VALUES ('2026-06-02 00:00:00', 1)");
+$thrown = null; $logged = [];
+try { MeterSync::run($b, $def, fakeSource($hours(4, '2026-06-01 00:00:00')), $log); } catch (PDOException $e) { $thrown = $e->getMessage(); }
+check('a row that cannot be written because the database is locked fails the run instead of being skipped', $thrown !== null && str_contains($thrown, 'locked'), (string) $thrown);
+check('...without the misleading "cannot commit - SQL statements in progress"', $thrown !== null && !str_contains($thrown, 'in progress'), (string) $thrown);
+check('...and nothing is left half-open on that connection', !$b->inTransaction());
+$a->exec('COMMIT');
+check('...so the watermark did not move past the rows that were never stored', SyncLog::watermark($b, $def['source']) === '2026-06-01 01:00:00');
+$stored = MeterSync::run($b, $def, fakeSource($hours(4, '2026-06-01 00:00:00')), $log);
+check('...and the next run stores them', $stored === 2 && (int) $b->query("SELECT COUNT(*) FROM powerloghus WHERE logdate LIKE '2026-06-01%'")->fetchColumn() === 4);
+$b->exec("CREATE TRIGGER no_bad BEFORE INSERT ON powerloghus WHEN NEW.kwh < 0 BEGIN SELECT RAISE(ABORT, 'negative'); END");
+$logged = [];
+$stored = MeterSync::run($b, $def, fakeSource([['logdate' => '2026-06-03 00:00:00', 'kwh' => -1], ['logdate' => '2026-06-03 01:00:00', 'kwh' => 9]]), $log);
+check('a single row that the database rejects is still skipped with a warning, and the rest is committed', $stored === 1 && (bool) array_filter($logged, fn($l) => str_starts_with($l, 'WARN') && str_contains($l, 'negative')));
+$a = null; $b = null; @unlink($file); @unlink($file . '-wal'); @unlink($file . '-shm');
+
 echo "paging and limits\n";
 $logged = [];
 $many = array_map(fn($i) => ['logdate' => sprintf('2026-04-01 00:%02d:%02d', intdiv($i, 60), $i % 60), 'kwh' => $i], range(0, 2499));

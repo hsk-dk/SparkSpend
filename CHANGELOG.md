@@ -6,6 +6,10 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Fixed (heat pump / house sync: "cannot commit transaction - SQL statements in progress")
+- **When the other meter job held the database lock, a run failed with "cannot commit transaction - SQL statements in progress"** (seen in production at 20:00, when every job starts at once). A row whose INSERT failed was skipped, but its statement was never reset, so the COMMIT that followed failed and hid the real cause. The statement is now reset after a failed row.
+- **A locked database now fails the run instead of skipping the row.** Busy/locked is about the database, not the row; had the COMMIT gone through, the watermark would have moved past readings that were never stored. The run rolls back, the error says "database is locked", and the next run (5 minutes later) stores the same rows. A row the database itself rejects is still skipped with a warning. `includes/MeterSync.php`, `dev/test_meter_sync.php` (+6 checks, two connections to one file).
+
 ### Fixed (Monta sync: "Could not get an access token: HTTP 0")
 - **A token request that got no answer at all said only "HTTP 0"**, which hides the cause (DNS, TLS/CA bundle, proxy, firewall, timeout) and reads like Monta rejected the credentials. The message is now "Could not get an access token: no answer from Monta (cURL error N: ...)", so sync_log, the cron log and the status on the page say what went wrong. The client secret never appears in it.
 - **The token request is retried like the charges pages** (3 attempts, 2 s then 4 s back-off) when there is no answer or a 5xx, so a short network blip no longer fails the run. The charges log line now carries the cURL error number too. `includes/MontaClient.php`, `dev/test_monta_sync.php` (+6 checks).
