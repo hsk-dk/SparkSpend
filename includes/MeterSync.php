@@ -30,6 +30,9 @@ final class MeterSync
     public const LIMIT_INCREMENTAL = 10000;
     /** SQLite commit every N rows, so the write lock is not held for long. */
     public const COMMIT_EVERY = 1000;
+    /** SQLite result codes for "another connection holds the lock". */
+    private const SQLITE_BUSY = 5;
+    private const SQLITE_LOCKED = 6;
 
     /**
      * The whole cron job for one meter ('heatpump' | 'hus'): lock, connect, copy, record the outcome.
@@ -107,7 +110,15 @@ final class MeterSync
                 $logdate = $r['logdate'] ?? null; $kwh = $r['kwh'] ?? null;
                 if ($logdate === null || $kwh === null) continue;
                 try { $stmt->execute([$logdate, (float) $kwh]); $stored++; }
-                catch (PDOException $e) { $log("Could not store logdate={$logdate}: " . $e->getMessage(), 'WARN'); }
+                catch (PDOException $e) {
+                    // A failed statement stays "in progress" until it is reset, and then COMMIT fails with
+                    // "cannot commit transaction - SQL statements in progress".
+                    $stmt->closeCursor();
+                    // Busy/locked is about the database, not the row: skipping would let the watermark move past
+                    // rows that were never stored. Fail the run; the next one (5 min) fetches them again.
+                    if (in_array($e->errorInfo[1] ?? null, [self::SQLITE_BUSY, self::SQLITE_LOCKED], true)) throw $e;
+                    $log("Could not store logdate={$logdate}: " . $e->getMessage(), 'WARN');
+                }
                 if ($stored > 0 && $stored % self::COMMIT_EVERY === 0) { $db->commit(); $db->beginTransaction(); }
             }
             $db->commit();
