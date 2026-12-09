@@ -143,5 +143,21 @@ MontaSync::run($db, new FakeMonta([]), $log, $now, function () use (&$hit) { $hi
 MontaSync::run($db, new FakeMonta([$charge(20)]), $log, $now, function () use (&$hit) { $hit++; });
 check('caches are invalidated only when charges came in', $hit === 1);
 
+echo "MontaClient: no answer at all (the old \"HTTP 0\")\n";
+// Port 1 on loopback refuses the connection at once: the same path as DNS, TLS/CA or firewall failures.
+$clientLog = []; $slept = [];
+$client = new MontaClient('id', 'secret', 'http://127.0.0.1:1/auth/token', 'http://127.0.0.1:1/charges',
+    function (string $m, string $level = 'INFO') use (&$clientLog) { $clientLog[] = "$level $m"; },
+    function (int $s) use (&$slept) { $slept[] = $s; });
+$e = null;
+try { $client->token(); } catch (MontaApiException $x) { $e = $x; }
+check('a token request that gets no answer throws with httpCode 0', $e !== null && $e->httpCode === 0);
+check('...and the message names the cURL error instead of "HTTP 0"', $e !== null && str_contains($e->getMessage(), 'cURL error 7') && !str_contains($e->getMessage(), 'HTTP 0'), $e?->getMessage() ?? '');
+check('...and never contains the client secret', $e !== null && !str_contains($e->getMessage(), 'secret'));
+check('...after 3 attempts with a 2 s and 4 s back-off, each logged as a warning', $slept === [2, 4] && count(array_filter($clientLog, fn($l) => str_starts_with($l, 'WARN') && str_contains($l, 'access token'))) === 2, json_encode($clientLog));
+$slept = []; $clientLog = [];
+check('a charges request that gets no answer returns null (try again next run)', $client->charges('tok', '2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z') === null && $slept === [2, 4]);
+check('...and logs the cURL error', (bool) array_filter($clientLog, fn($l) => str_starts_with($l, 'ERROR') && str_contains($l, 'cURL error 7')));
+
 echo "\n$n checks, $fails failed\n";
 exit($fails === 0 ? 0 : 1);
