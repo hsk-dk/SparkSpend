@@ -118,6 +118,22 @@ Config::override(['healthKey' => 'health-key']);
 [$res, $err] = call('health', Request::make('GET', [], [], ['Authorization' => 'Bearer health-key']));
 check('health with the key answers a verdict (503 when a source is stale, 200 when not) and lists the checks', $err === null && in_array($res->status, [null, 503], true) && !empty($res->data()['checks']));
 
+echo "display prices\n";
+[, $err] = call('display_prices', Request::make('GET'));
+check('display without DISPLAY_KEY configured: 503 (fails closed)', $err?->status === 503);
+Config::override(['displayKey' => 'display-key']);
+[, $err] = call('display_prices', Request::make('GET', [], [], ['Authorization' => 'Bearer health-key']));
+check('display with another key (the health key): 401', $err?->status === 401);
+$dk = ['Authorization' => 'Bearer display-key'];
+[, $err] = call('display_prices', Request::make('POST', [], [], $dk));
+check('display refuses POST (405)', $err?->status === 405);
+[, $err] = call('display_prices', Request::make('GET', ['tariff' => 'x'], [], $dk));
+check('display refuses an unknown tariff (400)', $err?->status === 400);
+[, $err] = call('display_prices', Request::make('GET', ['window' => '0'], [], $dk));
+check('display refuses a window of 0 hours (400)', $err?->status === 400);
+[, $err] = call('display_prices', Request::make('GET', ['expensive' => '99'], [], $dk));
+check('display refuses 99 dear hours (400)', $err?->status === 400);
+
 echo "system log\n";
 [, $err] = call('get_system_log', Request::make('GET'));
 check('without a session token or the admin key: 403', $err?->status === 403);

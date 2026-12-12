@@ -20,6 +20,7 @@ parameters:
         - api.php
         - doctor.php
         - health.php
+        - display.php
         - migrate.php
         - receive_charger_event.php
         - receive_vehicle_data.php

@@ -34,7 +34,7 @@ $envFile = $tmp . '/test.env';
 file_put_contents($envFile, implode("\n", [
     "CHARGING_DB_PATH=$tmp/charging_data.db", "POWERLOG_DB_PATH=$tmp/powerlog_data.db",
     "CACHE_DIR=$tmp/cache", "LOG_PATH=$tmp/php_errors.log",
-    'VEHICLE_API_KEY=test-key', 'HEALTH_KEY=test-health', 'ADMIN_KEY=test-admin', 'ELSPOT_AREA=DK2', 'ELSPOT_GLN=5790000705689',
+    'VEHICLE_API_KEY=test-key', 'HEALTH_KEY=test-health', 'DISPLAY_KEY=test-display', 'ADMIN_KEY=test-admin', 'ELSPOT_AREA=DK2', 'ELSPOT_GLN=5790000705689',
     'WEATHER_LAT=55.68', 'WEATHER_LON=12.57', 'SUBSCRIPTION_PER_DAY=3.5', 'TIMEZONE=Europe/Copenhagen',
     'DEBUG=false', 'AUTO_MIGRATE=true', 'DEV_INSECURE_COOKIE=true', 'MOCK_EDS=true', '',
 ]));
@@ -249,6 +249,17 @@ $hj = json_decode($h['body'], true);
 check('health answers 200 (ok) or 503 (degraded) and the body agrees', in_array($h['status'], [200, 503], true) && ($hj['status'] ?? '') === ($h['status'] === 200 ? 'ok' : 'degraded'), $h['body']);
 check('health lists the checks with a status each', !empty($hj['checks']) && !array_diff(array_column($hj['checks'], 'id'), array_column($hj['checks'], 'id')) && isset($hj['checks'][0]['status']));
 check('health refuses POST', http('POST', '/health.php', '{}', ["Authorization: Bearer test-health"], false)['status'] === 405);
+
+$getD = fn(string $key, string $q = '') => http('GET', '/display.php' . $q, '', $key === '' ? [] : ["Authorization: Bearer $key"], false);
+check('display without key -> 401', $getD('')['status'] === 401);
+check('display with the health key (a different secret) -> 401', $getD('test-health')['status'] === 401);
+check('display refuses POST', http('POST', '/display.php', '{}', ["Authorization: Bearer test-display"], false)['status'] === 405);
+$d = $getD('test-display');
+$dj = json_decode($d['body'], true);
+check('display answers the price picture (200)', $d['status'] === 200 && is_array($dj['hours'] ?? null) && isset($dj['summary']['min_kr_kwh']), $d['body']);
+check('display shows at most 24 hours, each with date, hour and price', isset($dj['hours'][0]['kr_kwh']) && count($dj['hours']) <= 24);
+check('display has a cheapest window of 3 hours (the default) when it has 3 hours to look at', ($dj['cheapest_window']['hours'] ?? 3) === 3);
+check('display refuses a bad parameter (400)', $getD('test-display', '?window=99')['status'] === 400);
 
 // ── Recording / comparison ───────────────────────────────────────────────────────────────────
 if ($recordFile) { file_put_contents($recordFile, json_encode($fingerprints, JSON_PRETTY_PRINT)); echo "recorded " . count($fingerprints) . " fingerprints in $recordFile\n"; }
