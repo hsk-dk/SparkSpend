@@ -68,6 +68,9 @@ class Config {
             // Health endpoint key (Uptime Kuma etc.): read-only data-freshness verdict, nothing else
             'healthKey' => env('HEALTH_KEY', ''),
 
+            // Display endpoint key (e-ink display): read-only price picture, nothing else
+            'displayKey' => env('DISPLAY_KEY', ''),
+
             // Vehicle telemetry API key
             'vehicleApiKey' => env('VEHICLE_API_KEY', ''),
 
@@ -173,6 +176,10 @@ class Config {
 
     public static function healthKey(): string {
         return self::get('healthKey', '');
+    }
+
+    public static function displayKey(): string {
+        return self::get('displayKey', '');
     }
 
     public static function vehicleApiKey(): string {

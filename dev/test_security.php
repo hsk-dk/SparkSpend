@@ -67,7 +67,7 @@ check('every cron script (the archive of one-off fixes too), migrate.php and doc
 $entry = ['index.php', 'api.php'];
 $missing = array_filter($entry, fn($f) => !str_contains(file_get_contents("$root/$f"), 'PeerGuard::enforce()'));
 check('the UI and the API entry points enforce the peer guard', $missing === [], implode(', ', $missing));
-foreach (['receive_vehicle_data.php', 'receive_charger_event.php', 'receive_device_energy.php', 'health.php'] as $f) {
+foreach (['receive_vehicle_data.php', 'receive_charger_event.php', 'receive_device_energy.php', 'health.php', 'display.php'] as $f) {
     check("$f is a Bearer-key endpoint and does not use the peer guard", !str_contains(file_get_contents("$root/$f"), 'PeerGuard'));
 }
 

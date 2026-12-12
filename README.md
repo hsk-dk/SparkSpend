@@ -175,6 +175,7 @@ Tilføj til `/etc/crontab` eller cPanel's cron-manager:
 | `EDS_WEB_FETCH` | `false` = kun `cron/warm_prices.php` kalder Energi Data Service | `true` |
 | `VEHICLE_API_KEY` | Bearer-nøgle til `receive_vehicle_data.php`, `receive_charger_event.php` og `receive_device_energy.php` (uden nøgle svarer de 503) | — |
 | `HEALTH_KEY` | Bearer-nøgle til `health.php` (skrivebeskyttet datafriskhed til Uptime Kuma; uden nøgle svarer den 503). Brug en anden værdi end `VEHICLE_API_KEY` | — |
+| `DISPLAY_KEY` | Bearer-nøgle til `display.php` (skrivebeskyttet elprisbillede til en e-ink skærm; uden nøgle svarer den 503). Egen værdi, ikke genbrug af de andre | — |
 
 Se `.env.example` for fuld liste.
 
@@ -203,6 +204,16 @@ Har `.env` kunnet hentes af andre end dig, så skift de hemmeligheder, den indeh
 3. I Uptime Kuma: ny monitor, type **HTTP(s) - Keyword**, URL `https://<host>/health.php`, interval 300 s, nøgleord `"status":"ok"`, og under *Headers*: `{"Authorization": "Bearer <HEALTH_KEY>"}`. Accepterede statuskoder `200-299`. Så bliver monitoren rød i det øjeblik en kilde bliver forældet, og svaret viser hvilken.
 
 Samme dom vises som en gul advarsel øverst i Oversigten.
+
+### Elprisbillede til en e-ink skærm (`display.php`)
+
+`display.php` leverer et lille, skrivebeskyttet prisbillede til en skærm (en NM-EPD-420 med ESPHome), så skærmen hverken kender tariffer eller afgifter. Samme beregning som Elpris-kortet: spot + systemtarif + nettarif + elafgift + moms, kr/kWh pr. time (`ElspotPrices::compute`), lavt elvarme-afgiftsniveau som standard.
+
+1. Sæt `DISPLAY_KEY` i `.env` (`openssl rand -hex 24`, en egen værdi).
+2. Tilføj `display` til nginx-reglen for maskin-endpoints (`docs/nginx-sparkspend.conf`, ny linje med `|display`) og til Authentiks udeladte stier: `^/(receive_charger_event|receive_vehicle_data|receive_device_energy|health|display)\.php$`. `nginx -t` og reload. **Uden det svarer nginx 404.**
+3. Skærmen kalder `GET https://<host>/display.php` med `Authorization: Bearer <DISPLAY_KEY>` hver time lige efter timeskiftet.
+
+Svaret (JSON, ikke cachet) har `now` (prisen i denne time), `cheapest_window` (de billigste N timer i træk i de næste 24, med `from_hour` og `to_hour`), `hours` (op til 24 timer fra nu, hver med `kr_kwh`, `expensive` og `cheapest`) og `summary` (laveste, højeste, gennemsnit og `has_tomorrow`). De dyre timer er de dyreste `expensive` i forhold til de viste timer (højst en tredjedel af dem), ikke en fast kr-grænse. Parametre: `tariff=low|high` (standard `low`), `window=1..12` (standard 3), `expensive=0..12` (standard 8). Er morgendagens priser ikke offentliggjort endnu (de kommer ved 13-tiden), viser den kun de timer, der findes. `503` med en dansk besked, når priserne ikke er komplette (en tarifopslag blev rate-limited) eller `ELSPOT_GLN` mangler: skærmen beholder så sit sidste billede i stedet for at vise forkerte priser. Beregningen er `DisplayPrices::build` (`dev/test_display_prices.php`).
 
 ---
 
