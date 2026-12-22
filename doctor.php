@@ -4,7 +4,7 @@
  *
  *   php doctor.php            # checks .env, folders, migrations, cron jobs and data freshness
  *   php doctor.php --no-cron  # skip the crontab check (e.g. when cron runs as another user)
- *   php doctor.php --probe=http://10.0.1.3 --host=sparkspend.example.dk
+ *   php doctor.php --probe=http://192.0.2.20 --host=sparkspend.example.dk
  *                             # also fetch .env, .git, the databases, logs and source over HTTP and fail
  *                             # if the web server hands any of them out. Probe the server's OWN address
  *                             # (not the public one: that only shows the login redirect).
@@ -98,7 +98,7 @@ try {
     $add(['level' => 'fail', 'name' => 'Datafriskhed kunne ikke vurderes', 'detail' => $e->getMessage()]);
 }
 
-// Exposure: which files does the web server hand out? (--probe=http://10.0.1.3 --host=sparkspend.example.dk)
+// Exposure: which files does the web server hand out? (--probe=http://192.0.2.20 --host=sparkspend.example.dk)
 if (($probe = $opt('probe')) !== null) {
     $add(...Exposure::probe($probe, $opt('host')));
 }

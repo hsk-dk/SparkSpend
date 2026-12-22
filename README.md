@@ -79,6 +79,15 @@ php dev/run_tests.php pricing  # kun tests med "pricing" i filnavnet
 
 Kører også i GitHub Actions (`.github/workflows/tests.yml`) ved push og pull requests. **Kør `bash dev/ci-local.sh` før du pusher**: den kører PHP-syntaks, testene og PHPStan i en Linux-container med PHP 8.4 (som i drift) og de samme udvidelser som CI (Docker kræves). En lokal PHP mangler ofte en udvidelse (her `mbstring`), og så kan en test bestå lokalt og fejle i CI. `test_config_rates.php` fejler fra 1. januar, hvis afgiftstabellerne i `includes/Config.php` ikke har en række for det nye år.
 
+### Browsertest og tilgængelighed
+
+```bash
+cd dev/browser && npm ci && npx playwright install chromium   # én gang
+npm test
+```
+
+Åbner alle sider i en rigtig browser (computer og mobil) på syntetiske data og fejler ved fejl i konsollen, fund fra axe (WCAG 2.2 AA) og sider, der er bredere end skærmen. Kræver PHP med `pcntl` (Linux, macOS eller WSL). Bootstrap, Chart.js og flatpickr hentes fra npm i samme version som i `index.php`: skift version begge steder.
+
 ### Frontend: `Api` og `escapeHtml`
 
 Al kommunikation med `api.php` går gennem `includes/api.js`: `await Api.get('charges', { filter })` og `await Api.post('update-vehicle', { id, name })`. Begge returnerer den parsede JSON eller kaster en `Api.ApiError`, hvis `message` kan vises direkte for brugeren (serverens egen fejltekst, ellers `HTTP <status>`); en POST med `success: false` kaster også. Kald aldrig `fetch()` direkte, og byg ingen `api.php?...`-adresser i hånden. Alt, der kommer fra serveren eller brugeren og skal ind i en `innerHTML`-skabelon, går gennem `appUtils.escapeHtml` (tåler `null` og tal); lav ikke en lokal. `dev/test_frontend.php` fejler, hvis nogen af delene brydes, eller hvis et kald peger på en rute, der ikke findes.
@@ -190,7 +199,7 @@ Se `.env.example` for fuld liste.
 Appen har intet login selv: Authentik foran den er login'et. Det holder kun, hvis intet andet kan nå webserveren. Tre lag, hvert for sig:
 
 1. **Webserveren (vigtigst).** Appen ligger som et git-checkout direkte i webroden, så uden regler udleverer nginx `.env` (nøgler og adgangskoder), `.git`, `data/*.db`, `cron/*.log` og kildekoden, og *kører* enhver `.php`-fil, der bliver bedt om. `docs/nginx-sparkspend.conf` er den færdige server-blok (testet mod nginx og php-fpm i containere): den lader kun sidens egne filer og syv PHP-indgange være tilgængelige. Efter `nginx -t` og reload: `php doctor.php --probe=http://<serverens-ip> --host=<appens værtsnavn>`; den henter de følsomme filer og skal melde dem alle som afvist. Probe serverens egen adresse, ikke den offentlige (den viser kun login-redirect).
-2. **Appen selv: `TRUSTED_PROXIES`.** Sæt IP'en på den maskine, der sender forespørgslerne til webserveren (din front-proxy, hos os `10.0.1.180`), i `.env`: `TRUSTED_PROXIES=10.0.1.180`. Det er den adresse, webserveren ser som klient (`$remote_addr`), ikke Authentiks. Så svarer siderne og API'et `403` til alle andre afsendere, også på det interne net. Kun `REMOTE_ADDR` læses, aldrig `X-Forwarded-For`. Home Assistant og overvågningen bruger deres Bearer-nøgle og berøres ikke.
+2. **Appen selv: `TRUSTED_PROXIES`.** Sæt IP'en på den maskine, der sender forespørgslerne til webserveren (din front-proxy, fx `192.0.2.10`), i `.env`: `TRUSTED_PROXIES=192.0.2.10`. Det er den adresse, webserveren ser som klient (`$remote_addr`), ikke Authentiks. Så svarer siderne og API'et `403` til alle andre afsendere, også på det interne net. Kun `REMOTE_ADDR` læses, aldrig `X-Forwarded-For`. Home Assistant og overvågningen bruger deres Bearer-nøgle og berøres ikke.
 3. **Filerne.** Rutefilerne, cron-scripts, `migrate.php` og `doctor.php` nægter at køre uden for appens opstart eller kommandolinjen, så en hentning over HTTP er et `404`, ikke en kørsel. (Det er en reserve; regel 1 er den rigtige lås.)
 
 Har `.env` kunnet hentes af andre end dig, så skift de hemmeligheder, den indeholder: Monta-nøglen, MySQL-adgangskoden, `VEHICLE_API_KEY`, `HEALTH_KEY` og `ADMIN_KEY`.

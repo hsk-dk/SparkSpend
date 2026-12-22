@@ -40,3 +40,27 @@ jobs:
 
       - name: Static analysis (PHPStan level 4, baseline in phpstan-baseline.neon)
         run: docker run --rm -v "$PWD:/app" -w /app ghcr.io/phpstan/phpstan:2.3.5 analyse -c phpstan.neon --no-progress
+
+  browser:
+    # The pages in a real browser on synthetic data, with axe (dev/browser): what the tests above can't see
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dev/browser
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, curl, mbstring, pcntl
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: dev/browser/package-lock.json
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

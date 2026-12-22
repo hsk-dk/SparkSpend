@@ -6,6 +6,21 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Added (browser tests with axe)
+- **CI opens every page in a real browser**, on a computer and a phone, with synthetic data and mocked prices. It fails on an error in the console, on an axe finding (WCAG 2.2 AA) and on a page wider than the screen, also at 320 px. `dev/browser/`, `.github/workflows/tests.yml`, `README.md`.
+
+### Fixed (what the browser tests found)
+- **Wide tables can be scrolled with the keyboard.** A table wider than its box now takes focus and has a name; one that fits is no extra stop. `includes/a11y.js`.
+- **The button "Ny Ladning" had no name on a phone**, where only its plus is shown. `index.php`.
+- **The icon for where a charge took place is announced as an image** with its name; it had a name but no role. `includes/elbil/charges.js`.
+
+### Changed ("Vis detaljer" on Oversigt)
+- **The button stands in a strip that says what it is about** ("Elbil, jordvarme og hus"), above those three cards, instead of alone on the background photo. `index.php`, `includes/style.css`.
+
+### Changed (addresses and tests)
+- The internal addresses in the docs and in comments are now example addresses. `README.md`, `docs/`, `doctor.php`, `includes/Exposure.php`.
+- `dev/test_freshness.php` no longer fails on some machines because PHP remembers a file's time.
+
 ### Changed (Useful design v0.14.1, and the family header)
 - **The pinned copy of the shared design system is now useful-design v0.14.1** (was v0.10.0; tag commit 996bfe6). Read its changelog for 0.11.0 to 0.14.1: no class or token was removed. `includes/useful.css`, `dev/test_useful_css.js` (VERSION, SHA256), `dev/test_datacolors.js` (comment).
 - **The header is the family's:** night blue `u-header` (D35) with the Useful wordmark and the app name (D31), instead of the blue gradient and the app's own icon. The icon is still the favicon and the installed app's icon. `theme-color` (page and manifest) is the same night blue. `index.php`, `manifest.json`, `includes/style.css`, `dev/test_app_icon.js`.

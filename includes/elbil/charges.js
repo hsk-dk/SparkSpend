@@ -146,8 +146,8 @@
             const pName    = (S.providers.find(p => p.id == charge.providerId) || {}).providerName || 'Ukendt';
 
             const icon = charge.source === 'internal'
-                ? `<i class="fas fa-plug icon-lg" data-bs-toggle="tooltip" title="ID: ${charge.id}"></i>`
-                : `<i class="fas fa-ev-charger icon-lg" data-bs-toggle="tooltip" title="${appUtils.escapeHtml(pName)}"></i>`;
+                ? `<i class="fas fa-plug icon-lg" role="img" data-bs-toggle="tooltip" title="ID: ${charge.id}"></i>`
+                : `<i class="fas fa-ev-charger icon-lg" role="img" data-bs-toggle="tooltip" title="${appUtils.escapeHtml(pName)}"></i>`;
 
             // State badge (internal charges only)
             let stateBadge = '';

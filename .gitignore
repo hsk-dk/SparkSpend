@@ -32,3 +32,7 @@ cron/*.lock
 
 # Golden captures are made from copies of production data: never commit them
 dev/golden/out/
+
+# Browser tests (dev/browser)
+dev/browser/test-results/
+dev/browser/playwright-report/

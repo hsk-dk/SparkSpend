@@ -60,6 +60,7 @@ check('a sync that runs but a meter that stopped is caught by meter_data', $st($
 
 file_put_contents($dir . '/sparkspend_eds_backoff.dat', '5');
 touch($dir . '/sparkspend_eds_abc.dat', $now - 5 * 3600);
+clearstatcache();   // PHP may still hold the time it read above, and the test then depends on the machine
 $r = Freshness::collect($ch, $pl, $dir, $now);
 $pl->exec("UPDATE powerlogjord SET logdate = '" . $fmt(6 * 3600) . "'");
 $r = Freshness::collect($ch, $pl, $dir, $now);

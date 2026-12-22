@@ -58,7 +58,7 @@ final class Exposure
 
     /**
      * Fetches the status of a path (follows no redirects; no body is kept).
-     * @param string $base  e.g. http://10.0.1.3   @param string|null $host  Host header (virtual hosts)
+     * @param string $base  e.g. http://192.0.2.20   @param string|null $host  Host header (virtual hosts)
      */
     public static function status(string $base, string $path, ?string $host = null, int $timeout = 6): int
     {

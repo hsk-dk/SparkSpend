@@ -7,6 +7,8 @@
  *  - The state the eye reads from a class is also said in ARIA: the page and sub-page chosen in the menus
  *    (aria-current) and the buttons that switch a view or a series on and off (aria-pressed). The code that sets the
  *    classes does not change: a MutationObserver reads them.
+ *  - A table that is wider than its box scrolls sideways in it. While it does, the box takes keyboard focus (the arrow keys
+ *    scroll it) and has a name; a table that fits is no extra stop.
  *
  * The text builders are plain functions (tested without a browser: dev/test_a11y_js.js).
  */
@@ -68,8 +70,8 @@ function _a11yChartText(title, type, labels, datasets) {
     return `${head} med ${points} punkter${span}. ${described.join('. ')}${more}.`;
 }
 
-/** The name of a chart: its own data-a11y-title, a card's title, or the nearest heading. */
-function _a11yTitleFor(el) {
+/** The name of a chart (or a table): its own data-a11y-title, a card's title, or the nearest heading. */
+function _a11yTitleFor(el, fallback = 'Diagram') {
     const own = el.getAttribute('data-a11y-title');
     if (own) return own;
     const card = el.closest('.dashboard-card');
@@ -81,7 +83,7 @@ function _a11yTitleFor(el) {
         const h = box.querySelector(':scope > h3, :scope > h4, :scope > h5, :scope > .card-title, :scope > div > h3, :scope > div > h4, :scope > div > h5');
         if (h && h.textContent.trim()) return h.textContent.trim();
     }
-    return 'Diagram';
+    return fallback;
 }
 
 function _a11yLabelChart(chart) {
@@ -105,6 +107,32 @@ function _a11ySyncState() {
     });
 }
 
+const _A11Y_SCROLL_BOXES = '.table-responsive, #summaryText';
+
+function _a11ySyncScrollBox(box) {
+    const scrolls = box.scrollWidth > box.clientWidth + 1 && getComputedStyle(box).overflowX !== 'visible';
+    if (scrolls) {
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', _a11yTitleFor(box, 'Tabel') + ', kan rulles til siden');
+    } else {
+        ['tabindex', 'role', 'aria-label'].forEach(a => box.removeAttribute(a));
+    }
+}
+
+/** Follows the size of every scroll box and its table: they are made later, and have no size until their page is shown. */
+function _a11yWatchScrollBoxes(main) {
+    const sizes = new ResizeObserver(entries => {
+        new Set(entries.map(e => e.target.closest(_A11Y_SCROLL_BOXES))).forEach(box => box && _a11ySyncScrollBox(box));
+    });
+    const seen = new WeakSet();
+    const find = () => main.querySelectorAll(_A11Y_SCROLL_BOXES).forEach(box => [box, ...box.children].forEach(el => {
+        if (!seen.has(el)) { seen.add(el); sizes.observe(el); }
+    }));
+    find();
+    new MutationObserver(find).observe(main, { childList: true, subtree: true });
+}
+
 (() => {
     if (window.Chart) {
         Chart.register({ id: 'a11yLabel', afterUpdate: _a11yLabelChart });
@@ -117,6 +145,8 @@ function _a11ySyncState() {
             e.preventDefault();
             document.getElementById('main')?.focus();
         });
+        const main = document.getElementById('main');
+        if (main) _a11yWatchScrollBoxes(main);
         // The menus and toggles are static; the year chips are made later
         const watch = (selector, options) => document.querySelectorAll(selector).forEach(el => new MutationObserver(_a11ySyncState).observe(el, options));
         watch('.header-nav, .sub-nav', { attributes: true, attributeFilter: ['class'], subtree: true });
