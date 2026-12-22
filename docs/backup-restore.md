@@ -40,6 +40,18 @@ En backupmappe får først sit endelige navn (`ÅÅÅÅMMDD-TTMMSS`, UTC), når 
    rsync -a --delete-after server:/var/backups/sparkspend/ /mnt/nas/sparkspend-backup/
    ```
 
+   **Kopien skal tages fra backupmappen, ikke fra `data/`.** En kopi af `/var/www` får databasefilerne, mens cron skriver i dem, og kan være ubrugelig, selv om den ser rigtig ud. I homelabbet kører kopien ud af huset på Proxmox-værten. Læg denne blok sidst i `offsite-backup.sh`, efter de andre `restic backup`-linjer (`101` er containeren med SparkSpend):
+
+   ```bash
+   # SparkSpend: the app's own verified backup, not the live database files.
+   # --status fails when the newest backup is missing or older than 36 hours, so a stopped cron job is reported too.
+   pct exec 101 -- runuser -u www-data -- php /var/www/monta/cron/backup.php --status
+   pct exec 101 -- tar -C /var/backups -cf - sparkspend \
+     | restic backup --stdin --stdin-filename /sparkspend-db.tar --tag sparkspend-db
+   ```
+
+   Scriptet skal have `set -e -o pipefail`, ellers bliver en fejl i `tar` ikke opdaget. Hent kopien tilbage med `restic dump --tag sparkspend-db latest /sparkspend-db.tar | tar -xf -`, og prøv den med `restore_backup.php <mappe> --to=...`.
+
 Tjek at det kører:
 
 ```bash
@@ -112,7 +124,7 @@ Notér hver gang, du har afprøvet en genskabelse. Det er først en backup, når
 
 ## Kendte begrænsninger
 
-- Scriptet kopierer ikke backuppen væk fra serveren (se opsætning, trin 4).
+- Scriptet kopierer ikke selv backuppen væk fra serveren. Det gør værtens natlige kopi (se opsætning, trin 4).
 - Backup af `.env` og kopien af databaserne er bevidst adskilt og skal begge vedligeholdes.
 - Data, der er skrevet efter den seneste backup (op til et døgn), mistes ved en genskabelse, men Monta og MySQL-loggeren fylder det meste på igen. Egne rettelser og eksterne opladninger gør ikke.
 - Backuppen er ikke krypteret (den ligger i en mappe kun ejeren kan læse). Gem den eksterne kopi krypteret, hvis den forlader dit eget netværk.

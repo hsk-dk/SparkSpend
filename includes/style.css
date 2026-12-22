@@ -114,24 +114,15 @@ body::before {
 
 
 /* Header */
+/* The colours are u-header's: night blue with white text (D35). Here is only the layout. */
 header {
-  background: var(--header-gradient);   /* D1: the system's blue gradient (was the marine --brand-dark) */
-  color: var(--white);
   padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: var(--shadow);
   position: sticky;
   top: 0;
   z-index: 100;
-}
-
-header h1 {
-  margin-left: 15px;
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.5px;
 }
 
 header button {
@@ -156,13 +147,8 @@ header button:hover {
   gap: 12px;
 }
 
-.header-left h1 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--white);
-}
+/* The h1 is the Useful wordmark (u-wordmark); the generic heading margins do not belong in the bar */
+.header-left h1 { margin: 0; white-space: nowrap; }
 
 /* Header Navigation Tabs - Premium Minimal Design */
 .header-nav {
@@ -791,10 +777,6 @@ tr:last-child td {
   header {
     flex-direction: column;
     gap: 15px;
-  }
-
-  header h1 {
-    margin-left: 0;
   }
 
   .container, .row {
@@ -1629,7 +1611,7 @@ body > .u-footer { margin-top: auto; position: relative; z-index: 10; }
 }
 
 .dashboard-card:hover::after,
-.dashboard-card:focus-visible::after {
+.dashboard-card:has(.dash-open:focus-visible)::after {
   opacity: 1;
 }
 
@@ -1637,7 +1619,7 @@ body > .u-footer { margin-top: auto; position: relative; z-index: 10; }
 
 @media (max-width: 400px) {
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);   /* 1fr alone lets the caption widen the card past the screen */
     gap: 16px;
   }
 
@@ -1953,7 +1935,6 @@ main:focus { outline: none; }   /* it is only focused by the skip link, to start
  * Uses :focus-visible so mouse clicks don't show a ring, only keyboard focus.
  */
 .year-chip:focus-visible,
-.dashboard-card[role="button"]:focus-visible,
 .sub-nav-btn:focus-visible,
 .header-tab-button:focus-visible,
 .spark-retry-btn:focus-visible,
@@ -1963,8 +1944,23 @@ main:focus { outline: none; }   /* it is only focused by the skip link, to start
   border-radius: 6px;
 }
 
-/* Slightly inset ring for the large cards so it doesn't clip on the corners */
-.dashboard-card[role="button"]:focus-visible {
+/* A dashboard card opens its page. The title is the real button (its name is the visible text, so "klik Elbil" works by voice, and the
+   figures below stay readable to a screen reader); the rest of the card is a larger target for the pointer. The button looks like the
+   title, and its focus ring is drawn on the whole card, slightly inset so it doesn't clip on the corners. */
+.dash-open {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.dash-open:focus-visible { outline: none; }
+.dashboard-card:has(.dash-open:focus-visible) {
+  outline: 2px solid var(--color-focus-outline);
   outline-offset: -2px;
 }
 
@@ -2048,10 +2044,8 @@ main:focus { outline: none; }   /* it is only focused by the skip link, to start
     justify-content: space-between;
   }
 
-  .header-left > .d-flex { gap: 8px !important; min-width: 0; }
-  .header-left > .d-flex > div { width: 30px !important; height: 30px !important; flex: 0 0 30px; }
-  .header-left img { width: 30px; height: 30px; }
-  .header-left h1  { font-size: var(--text-md); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .header-left h1 { min-width: 0; gap: var(--space-2); }
+  .header-left .u-wordmark__app { padding-left: var(--space-2); }
 
   /* the generic "button { width: 100%; padding: 14px }" must not apply in the header */
   header button { width: auto; padding: 6px 10px; border-radius: 8px; font-size: var(--text-sm); }
@@ -2100,8 +2094,7 @@ main:focus { outline: none; }   /* it is only focused by the skip link, to start
 }
 
 @media (max-width: 360px) {
-  .header-left h1 { font-size: var(--text-md); }
-  .header-tab-button { font-size: var(--text-xs); }
+  .header-tab-button { flex: 1 1 auto; font-size: var(--text-xs); }   /* by label: "Årsrapport" is wider than a fifth of 320 px */
 }
 
 /* ===== READABLE CONTRAST (WCAG AA, 4.5:1) =====
@@ -2146,7 +2139,7 @@ th.sort-active { color: var(--accent-strong); }
   background: rgba(29, 78, 216, 0.08);
 }
 .btn-secondary:hover { background: rgba(29, 78, 216, 0.16); color: var(--accent-strong); }
-/* ... but not in the blue header: there the sync and filter buttons were blue icons on the blue gradient (about 1.3:1). They look like
+/* ... but not in the night blue header: there the sync and filter buttons would be blue icons on blue. They look like
    the other header buttons (Ny Ladning): white icon, white glass. */
 header .btn-secondary { color: var(--color-on-header); background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.3); }
 header .btn-secondary:hover { color: var(--color-on-header); background: rgba(255, 255, 255, 0.3); }

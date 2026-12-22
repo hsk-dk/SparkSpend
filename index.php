@@ -14,7 +14,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <link rel="icon" type="image/svg+xml" href="includes/favicon.svg">
   <!-- PWA -->
   <meta name="description" content="Energiforbrug og EV-opladningsoverblik">
-  <meta name="theme-color" content="#3a5f90">
+  <meta name="theme-color" content="#16263f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
    <!-- Chart.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.js" integrity="sha384-MH1axGwz/uQzfIcjFdjEfsM0xlf5mmWfAwwggaOh5IPFvgKFGbJ2PZ4VBbgSYBQN" crossorigin="anonymous"></script>
-  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.10.0: tokens and u- classes; do not edit, see includes/useful.css -->
+  <!-- The shared Useful design system (hsk-dk/useful-design), pinned to v0.14.1: tokens and u- classes; do not edit, see includes/useful.css -->
   <link rel="stylesheet" href="<?= asset('includes/useful.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/icons.css') ?>">
   <link rel="stylesheet" href="<?= asset('includes/style.css') ?>">
@@ -48,14 +48,14 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <div id="toastContainer" class="u-toast-region" role="status" aria-live="polite"></div>
 
   <!-- Modern Tab-Based Navigation Header -->
-  <header>
+  <header class="u-header">
     <div class="header-left">
-      <div class="d-flex align-items-center gap-2">
-        <div style="width: 48px; height: 48px;">
-          <img src="images/logo.svg" width="48" height="48" alt="SparkSpend Logo">
-        </div>
-        <h1>SparkSpend</h1>
-      </div>
+      <!-- The Useful wordmark is the brand in every app's header (useful-design D31, D35) -->
+      <h1 class="u-wordmark">
+        <span class="u-wordmark__mark" aria-hidden="true"></span>
+        <span class="u-wordmark__name">Useful</span>
+        <span class="u-wordmark__app">SparkSpend</span>
+      </h1>
     </div>
 
     <!-- Main Navigation Tabs -->
@@ -156,7 +156,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <div id="total-cost-estimate" class="total-cost-card" style="display:none"></div>
 
   <!-- Anomaly Detection Panel -->
-  <div id="dash-freshness-alert" class="alert alert-warning py-2 px-3 small mb-2" role="alert" style="display:none"></div>
+  <div id="dash-freshness-alert" class="alert alert-warning py-2 px-3 small mt-3 mb-2" role="alert" style="display:none"></div>
   <div id="anomaly-panel" class="anomaly-panel" style="display:none">
     <div class="anomaly-panel-header">
       <i class="fas fa-exclamation-triangle"></i>
@@ -172,11 +172,11 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   <div class="dashboard-grid">
 
     <!-- EV Dashboard Card -->
-    <div class="dashboard-card" id="ev-dashboard-card" role="button" tabindex="0" aria-label="Åbn Elbil-oversigt" data-action="nav" data-section="elbil-section" data-sub="elbil-ladninger">
+    <div class="dashboard-card" id="ev-dashboard-card" data-action="nav" data-section="elbil-section" data-sub="elbil-ladninger">
       <div class="dash-header">
         <span class="dash-icon"><i class="fas fa-charging-station"></i></span>
         <div>
-          <div class="dash-title" role="heading" aria-level="3">Elbil</div>
+          <div class="dash-title" role="heading" aria-level="3"><button type="button" class="dash-open">Elbil</button></div>
           <div class="dash-period"></div>
         </div>
       </div>
@@ -238,11 +238,11 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     </div>
 
     <!-- Heatpump Dashboard Card -->
-    <div class="dashboard-card" id="hp-dashboard-card" role="button" tabindex="0" aria-label="Åbn Jordvarme-oversigt" data-action="nav" data-section="jordvarme-section">
+    <div class="dashboard-card" id="hp-dashboard-card" data-action="nav" data-section="jordvarme-section">
       <div class="dash-header">
         <span class="dash-icon"><i class="fas fa-fire"></i></span>
         <div>
-          <div class="dash-title" role="heading" aria-level="3">Jordvarme</div>
+          <div class="dash-title" role="heading" aria-level="3"><button type="button" class="dash-open">Jordvarme</button></div>
           <div class="dash-period"></div>
         </div>
       </div>
@@ -278,11 +278,11 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
     </div>
 
     <!-- Hus Dashboard Card -->
-    <div class="dashboard-card" id="hus-dashboard-card" role="button" tabindex="0" aria-label="Åbn Hus-oversigt" data-action="nav" data-section="hus-section" data-sub="hus-forbrug">
+    <div class="dashboard-card" id="hus-dashboard-card" data-action="nav" data-section="hus-section" data-sub="hus-forbrug">
       <div class="dash-header">
         <span class="dash-icon"><i class="fas fa-house-chimney"></i></span>
         <div>
-          <div class="dash-title" role="heading" aria-level="3" title="Husets måler minus varmepumpe og hjemmeladning">Hus</div>
+          <div class="dash-title" role="heading" aria-level="3" title="Husets måler minus varmepumpe og hjemmeladning"><button type="button" class="dash-open">Hus</button></div>
           <div class="dash-period"></div>
         </div>
       </div>

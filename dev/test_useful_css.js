@@ -1,6 +1,6 @@
 /**
  * The shared Useful design system (hsk-dk/useful-design) as SparkSpend uses it: includes/useful.css is a PINNED copy of
- * dist/useful.css at tag v0.10.0 (commit 43c0401), never edited here; it loads before style.css; SparkSpend's own variables for the
+ * dist/useful.css at tag v0.14.1 (commit 996bfe6), never edited here; it loads before style.css; SparkSpend's own variables for the
  * strong text colours are aliases of its tokens; and style.css never redefines a token (it would silently change the meaning of
  * everything that reads it).
  * Upgrading is a deliberate act: copy the new dist/useful.css in, change VERSION and SHA256 below, and read its CHANGELOG.
@@ -17,8 +17,8 @@ function check(name, ok, info = '') {
     fails++; console.log('  FAIL ' + name + ' ' + info);
 }
 
-const VERSION = '0.10.0';
-const SHA256 = 'e231d3154dede5032712af63ab5e23d58d6fc6ed590789b11c08efb16ed501cc';   // dist/useful.css at v0.10.0, LF line endings
+const VERSION = '0.14.1';
+const SHA256 = '80cb5244401c6a74e8596dbf52fd33475644f6b0e8a84dae7632c1c3a0240d1d';   // dist/useful.css at v0.14.1, LF line endings
 
 const root = path.join(__dirname, '..');
 const raw = f => fs.readFileSync(path.join(root, f), 'utf8').split('\r\n').join('\n');
@@ -58,12 +58,13 @@ check('tables and the cards\' figures have equal-width digits (D10, Useful\'s .u
 console.log('\nheader, primary button and cards (D1, D2, D6)');
 const esc = s => s.replace(/[.\[\]]/g, '\\$&');
 const rule = sel => { const m = style.match(new RegExp('(?:^|\\n)' + esc(sel) + '\\s*\\{([^}]*)\\}')); return m ? m[1] : ''; };
-check('the header is the system\'s blue gradient (D1), not the marine --brand-dark', /background:\s*var\(--header-gradient\)/.test(rule('header')) && tokens.has('--header-gradient'));
+check('the header is the family\'s night blue u-header (D35), and style.css gives it no background of its own', /<header class="u-header">/.test(index) && rule('header') !== '' && !/background/.test(rule('header')) && !/--header-gradient/.test(style));
+check('the brand in the header is the Useful wordmark with the app name (D31), and it is the page\'s h1', /<h1 class="u-wordmark">\s*<span class="u-wordmark__mark" aria-hidden="true"><\/span>\s*<span class="u-wordmark__name">Useful<\/span>\s*<span class="u-wordmark__app">SparkSpend<\/span>\s*<\/h1>/.test(index));
 check('the primary button is flat #446EA8 with white text, hover darker (D2; the old #6BA3FF was 2.5:1)', /background:\s*var\(--color-action-strong\)/.test(rule('.btn-primary')) && /background:\s*var\(--color-action-hover\)/.test(rule('.btn-primary:hover')));
 check('the other filled blue controls with white text (active page, sub-tab, ticked box) use it too', ['.pagination span.active', '.sub-nav-btn.active', '.form-check-input:checked'].every(s => /background:\s*var\(--color-action-strong\)/.test(rule(s))));
 check('cards are opaque (D6): no translucent white background and no backdrop blur on them', ['.dashboard-card', '.card', '#summaryBox', '#costStatsBox', '.chart-container', '.filter-drawer', '.pagination-section', '.anomaly-panel', '.total-cost-card'].every(s => !/background:\s*rgba\(255,\s*255,\s*255/.test(rule(s))) && !/backdrop-filter:\s*saturate/.test(style));
 check('the dashboard cards use the system\'s radius and card shadow', /var\(--radius-large\)/.test(rule('.dashboard-card')) && /var\(--shadow-card\)/.test(rule('.dashboard-card')));
-check('the inactive header tabs are white at 94 % or more (70 % was 3.5:1 on the gradient)', /color:\s*rgba\(255, 255, 255, 0\.9[4-9]\)/.test(rule('.header-tab-button')));
+check('the inactive header tabs are white at 94 % or more (D35: on night blue)', /color:\s*rgba\(255, 255, 255, 0\.9[4-9]\)/.test(rule('.header-tab-button')));
 
 console.log('\nlight only (D18)');
 check('no stylesheet or script has a dark variant (prefers-color-scheme: dark): half a dark theme is worse than none', !/prefers-color-scheme:\s*dark/.test(raw('includes/style.css')) && !/prefers-color-scheme/.test(raw('includes/app.js')));

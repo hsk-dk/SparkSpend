@@ -54,7 +54,7 @@ console.log('\nno dead surfaces');
 const raw = read('includes/style.css');
 const hint = (raw.match(/\.dashboard-card::after \{[^}]*\}/) || [''])[0];
 check('the "Se detaljer →" hint is out of the flow (it reserved an empty 35 px band at the bottom of every card, also on a phone)', /position: absolute;/.test(hint) && /top: 24px;/.test(hint) && /right: 24px;/.test(hint) && !/align-self/.test(hint) && /\.dashboard-card \{ position: relative; \}/.test(raw));
-check('the hint also shows on keyboard focus, not only on mouse hover', raw.includes('.dashboard-card:focus-visible::after'));
+check('the hint also shows on keyboard focus, not only on mouse hover', raw.includes('.dashboard-card:has(.dash-open:focus-visible)::after'));
 check('with the detail the cards are as tall as their own content, so the shorter ones have no hole above the sparkline', raw.includes('#oversigt-section.show-details .dashboard-grid { align-items: start; }'));
 
 console.log('\nlook');

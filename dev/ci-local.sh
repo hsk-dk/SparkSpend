@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The CI steps (.github/workflows/tests.yml) run locally, in the same kind of environment as the CI runner:
-# Linux, PHP 8.3 with pdo_sqlite, curl and mbstring. A PHP on a developer machine often lacks one of those
+# Linux, PHP 8.4 with pdo_sqlite, curl and mbstring. A PHP on a developer machine often lacks one of those
 # (mbstring was missing here), and a test that passes there can fail in CI.
 #
 #   bash dev/ci-local.sh          # PHP syntax, unit tests, PHPStan  (needs Docker)
@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1      # Git Bash on Windows must not rewrite /app into a Windows path
 ROOT="$(pwd)"; command -v cygpath >/dev/null 2>&1 && ROOT="$(cygpath -w "$ROOT")"
-PHP_IMAGE="php:8.3-cli"
+PHP_IMAGE="php:8.4-cli"
 PHPSTAN_IMAGE="ghcr.io/phpstan/phpstan:2.3.5"      # keep in step with .github/workflows/tests.yml
 
 echo "== PHP syntax (php -l on every file)"

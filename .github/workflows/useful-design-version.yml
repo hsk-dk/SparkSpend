@@ -1,0 +1,36 @@
+name: Useful design version
+
+# Weekly reminder: opens an issue when a newer useful-design tag exists than the one this app pins.
+# It never upgrades anything; the upgrade is a normal pull request (see CLAUDE.md).
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare pinned version with the newest tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned="$(sed -nE "s/^const VERSION = '([0-9.]+)';.*/\1/p" dev/test_useful_css.js)"
+          latest="$(gh api 'repos/hsk-dk/useful-design/tags?per_page=100' --jq '.[].name' | sed 's/^v//' | sort -V | tail -1)"
+          echo "Pinned: v$pinned, newest tag: v$latest"
+          if [ -z "$pinned" ] || [ -z "$latest" ]; then echo "Could not read a version"; exit 1; fi
+          if [ "$pinned" = "$latest" ]; then exit 0; fi
+          title="Useful design v$latest er udgivet (appen bruger v$pinned)"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "Issue already open"; exit 0
+          fi
+          printf '%s\n\n%s\n\n%s\n' \
+            "Der er en nyere version af useful-design end den, appen er låst til." \
+            "Læs CHANGELOG.md i hsk-dk/useful-design for hver version mellem v$pinned og v$latest, og opgradér som beskrevet i CLAUDE.md." \
+            "https://github.com/hsk-dk/useful-design/blob/v$latest/CHANGELOG.md" > body.md
+          gh issue create --title "$title" --body-file body.md
