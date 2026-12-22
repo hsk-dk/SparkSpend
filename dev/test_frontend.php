@@ -47,6 +47,12 @@ foreach ($seen as $action => $verbs) {
             $route === null ? 'no such route (' . implode(', ', array_unique($in)) . ')' : 'route is ' . $route['method']);
     }
 }
+$page = file_get_contents("$root/index.php");
+foreach (['Elbil', 'Jordvarme', 'Hus'] as $title) {
+    check("the $title card is opened by a real button named by its visible title",
+        (bool) preg_match('~<div class="dash-title" role="heading" aria-level="3"[^>]*><button type="button" class="dash-open">' . $title . '</button></div>~', $page));
+}
+check('no dashboard card is itself a button (that hid its figures from a screen reader)', !preg_match('~class="dashboard-card"[^>]*role=~', $page));
 $dynamic = [];
 foreach ($src as $f => $s) if (preg_match('/\bApi\.(get|post)\(\s*[^\s\'"]/', $code($s))) $dynamic[] = $f;
 check('actions are literals (so this test can see them)', $dynamic === [], implode(', ', $dynamic));

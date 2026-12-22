@@ -354,18 +354,20 @@ function _handleAuthExpiry() {
  *
  * Toasts are the app-wide way to confirm async actions (sync, save, delete) that close a modal and would otherwise leave the
  * user without feedback. The region (#toastContainer, role="status") is an aria-live region, so screen readers announce it.
- * At most one action, such as "Fortryd". The toast stays while the pointer or focus is on it; a toast with an action stays
- * 8 s, others 5 s. An error stays until it is closed, so it can be read.
+ * At most one action, such as "Fortryd". It goes after 5 s, and stays while the pointer or focus is on it.
+ * A toast with an action stays until it is used, closed or replaced by a new one, so nobody has to race a clock (WCAG 2.2.1).
+ * An error stays until it is closed, so it can be read.
  *
  * @param {string} message - Text to show (plain text, set with textContent)
  * @param {'success'|'danger'|'info'} [type='success'] - 'danger' makes it stay until closed
  * @param {number|{durationMs?: number, action?: {label: string, run: Function}}} [opts] - delay in ms (0 = sticky), or options
  * @returns {{dismiss: Function}}
  */
+let _replaceActionToast = null;   // dismisses the toast whose action is still on offer
 const showToast = (message, type = 'success', opts = {}) => {
   if (typeof opts === 'number') opts = { durationMs: opts };
   const action = opts.action || null;
-  const durationMs = opts.durationMs ?? (type === 'danger' ? 0 : (action ? 8000 : 5000));
+  const durationMs = opts.durationMs ?? (type === 'danger' || action ? 0 : 5000);
 
   let region = document.getElementById('toastContainer');
   if (!region) {
@@ -414,6 +416,8 @@ const showToast = (message, type = 'success', opts = {}) => {
   close.addEventListener('click', dismiss);
   toast.append(close);
 
+  _replaceActionToast?.();
+  _replaceActionToast = action ? dismiss : null;
   region.append(toast);
 
   if (durationMs > 0) {

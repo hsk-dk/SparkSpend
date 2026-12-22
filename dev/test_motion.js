@@ -48,6 +48,7 @@ check('showToast builds u-toast with u-toast__message, an optional action and a 
     ['u-toast', 'u-toast__message', 'u-toast__action', 'u-toast__close', 'u-toast--leaving'].every(c => app.includes(`'${c}'`) || app.includes(`'u-toast__action ${c}'`)));
 check('the message is set as text, not HTML', /msg\.textContent = String\(message\)/.test(app) && !/toast\.innerHTML/.test(app));
 check('it pauses while the pointer or focus is on it', ['pointerenter', 'pointerleave', 'focusin', 'focusout'].every(e => app.includes(`'${e}'`)));
+check('a toast with an action stays until it is used, closed or replaced (WCAG 2.2.1); without one it goes after 5 s', /type === 'danger' \|\| action \? 0 : 5000/.test(app) && /_replaceActionToast\?\.\(\);\s*_replaceActionToast = action \? dismiss : null;/.test(app));
 check('no old spark-toast is left', !/spark-toast/.test(css + app + index));
 
 console.log('\nFortryd');
@@ -61,7 +62,7 @@ check('a deleted provider is offered back with Fortryd, without a confirm dialog
 check('the static delete confirm modal is gone', !index.includes('deleteConfirmModal'));
 
 console.log('\nheader');
-check('the sync and filter buttons in the header are white, not .btn-secondary blue on the blue gradient',
+check('the sync and filter buttons in the header are white, not .btn-secondary blue on night blue',
     /header \.btn-secondary \{ color: var\(--color-on-header\);/.test(css) && /header \.btn-secondary:hover \{ color: var\(--color-on-header\);/.test(css));
 
 console.log('\n' + n + ' checks, ' + fails + ' failed');

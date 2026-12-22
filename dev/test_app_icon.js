@@ -20,7 +20,7 @@ for (const f of svgs) {
     check(`${f}: no "--" inside an XML comment (a browser refuses the whole file)`, !(s.match(/<!--[\s\S]*?-->/g) || []).some(c => c.slice(4, -3).includes('--')));
     check(`${f}: a solid gold bolt, not an outline`, /<path[^>]*fill="#FFD700"/.test(s) && !/fill="none"/.test(s));
 }
-check('the favicon and the header logo are the same drawing', read('includes/favicon.svg') === read('images/logo.svg'));
+check('the favicon and images/logo.svg are the same drawing', read('includes/favicon.svg') === read('images/logo.svg'));
 check('the apple-touch drawing has no rounded corners (iOS fills transparent corners with black)', !/<rect width="64" height="64" rx=/.test(read('images/icon-square.svg')));
 check('the maskable drawing keeps the art inside the safe zone (scaled to 0.8 or less)', /scale\((0\.[0-7]\d*)\)/.test(read('images/icon-maskable.svg')));
 check('none of the old colours (cobalt, green) is left', !svgs.some(f => /#0047AB|#4caf50/i.test(read(f))));
@@ -42,8 +42,8 @@ check('the service worker precaches an icon that exists', (read('sw.js.php').mat
 
 console.log('\nthe colours');
 const useful = read('includes/useful.css');
-const start = (useful.match(/--header-gradient:\s*linear-gradient\([^,]+,\s*(#[0-9a-fA-F]{6})/) || [])[1];
-check('theme-color is the start of the header gradient, in the page and in the manifest', !!start && new RegExp(`name="theme-color" content="${start}"`, 'i').test(index) && manifest.theme_color.toLowerCase() === start.toLowerCase(), start);
+const start = (useful.match(/--color-night:\s*(#[0-9a-fA-F]{6})/) || [])[1];
+check('theme-color is the header\'s night blue (D35), in the page and in the manifest', !!start && new RegExp(`name="theme-color" content="${start}"`, 'i').test(index) && manifest.theme_color.toLowerCase() === start.toLowerCase(), start);
 check('the splash is white (the page is light only), not the old marine blue', manifest.background_color.toLowerCase() === '#ffffff');
 check('the old marine blue #1a2635 is gone from the manifest and the meta tag', !/1a2635/i.test(read('manifest.json') + index.match(/name="theme-color"[^>]*/)[0]));
 

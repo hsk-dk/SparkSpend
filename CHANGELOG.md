@@ -6,6 +6,23 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Changed (Useful design v0.14.1, and the family header)
+- **The pinned copy of the shared design system is now useful-design v0.14.1** (was v0.10.0; tag commit 996bfe6). Read its changelog for 0.11.0 to 0.14.1: no class or token was removed. `includes/useful.css`, `dev/test_useful_css.js` (VERSION, SHA256), `dev/test_datacolors.js` (comment).
+- **The header is the family's:** night blue `u-header` (D35) with the Useful wordmark and the app name (D31), instead of the blue gradient and the app's own icon. The icon is still the favicon and the installed app's icon. `theme-color` (page and manifest) is the same night blue. `index.php`, `manifest.json`, `includes/style.css`, `dev/test_app_icon.js`.
+- **A toast with an action (Fortryd) stays** until it is used, closed or replaced by a new one, instead of going after 8 s (WCAG 2.2.1, useful-design 0.13.0). `includes/app.js`, `dev/test_motion.js`.
+- **A weekly workflow opens an issue when useful-design has a newer tag than the pin**, like the other apps. It upgrades nothing. `.github/workflows/useful-design-version.yml`.
+
+### Fixed (Oversigt: the three cards for screen readers, voice control and small phones)
+- **The card's title is now the button** ("Elbil", "Jordvarme", "Hus"). The whole card was a `role="button"` named "Åbn Elbil-oversigt", which hid the figures from a screen reader and did not contain the visible text. The rest of the card is still a target for the pointer, and the focus ring is drawn on the whole card. `index.php`, `includes/style.css`, `includes/nav.js` (the keydown handler is no longer needed), `dev/test_frontend.php`.
+- **At 320 px the cards ran 65 px past the screen and "Årsrapport" was cut off in the menu.** Both fit now.
+- **"Data er ikke frisk" no longer sits against the card above it.**
+
+### Changed (tests run on PHP 8.4, as production does)
+- CI and `dev/ci-local.sh` used PHP 8.3. `.github/workflows/tests.yml`, `dev/ci-local.sh`.
+
+### Documentation (off-site copy of the backup)
+- **The off-site copy must take the app's own verified backup, not the database files in use.** `docs/backup-restore.md` has the block for the host's script; it also fails when the newest backup is older than 36 hours.
+
 ### Added (display.php: electricity price picture for an e-ink display)
 - **A new Bearer-key endpoint, `display.php`, gives a small display the price picture for the next 24 hours:** the price now, the cheapest run of consecutive hours (default 3, `window=1..12`), which hours are expensive (the dearest 8, `expensive=0..12`, relative to the hours shown and at most a third of them, not a fixed kr limit), and min / max / average. The prices are the same all-in prices as the Elpris card (`ElspotPrices::compute`, kr/kWh per hour, `tariff=low|high`, default low), so the display needs no tariff or tax rules of its own.
 - **Authentication is `DISPLAY_KEY`** (a key of its own, fails closed: 503 without it, 401 with a wrong one, 405 for anything but GET/HEAD), standalone like `health.php` so it can sit outside Authentik. **Deploy: add `|display` to the machine-endpoint rule in nginx (`docs/nginx-sparkspend.conf`) and to Authentik's unauthenticated paths, otherwise it answers 404.**
