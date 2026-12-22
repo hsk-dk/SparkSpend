@@ -1,0 +1,15 @@
+{
+  "name": "sparkspend-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "bootstrap": "5.3.8",
+    "chart.js": "4.4.6",
+    "flatpickr": "4.6.13"
+  }
+}

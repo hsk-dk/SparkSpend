@@ -45,8 +45,8 @@ En backupmappe får først sit endelige navn (`ÅÅÅÅMMDD-TTMMSS`, UTC), når 
    ```bash
    # SparkSpend: the app's own verified backup, not the live database files.
    # --status fails when the newest backup is missing or older than 36 hours, so a stopped cron job is reported too.
-   pct exec 101 -- runuser -u www-data -- php /var/www/monta/cron/backup.php --status
-   pct exec 101 -- tar -C /var/backups -cf - sparkspend \
+   pct exec <vmid> -- runuser -u www-data -- php /var/www/monta/cron/backup.php --status
+   pct exec <vmid> -- tar -C /var/backups -cf - sparkspend \
      | restic backup --stdin --stdin-filename /sparkspend-db.tar --tag sparkspend-db
    ```
 

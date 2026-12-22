@@ -91,7 +91,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
               aria-expanded="false" aria-controls="filterDrawer" aria-haspopup="dialog">
         <i class="fas fa-sliders-h"></i>
       </button>
-      <button type="button" class="btn btn-primary button-create-charge" data-bs-toggle="modal" data-bs-target="#createExChargeModal">
+      <button type="button" class="btn btn-primary button-create-charge" data-bs-toggle="modal" data-bs-target="#createExChargeModal" aria-label="Ny Ladning">
         <i class="fas fa-plus"></i> <span>Ny Ladning</span>
       </button>
     </div>
@@ -166,6 +166,7 @@ PeerGuard::enforce();   // only the auth proxy may reach the pages (TRUSTED_PROX
   </div>
 
   <div class="dash-toolbar">
+    <span class="dash-toolbar-label">Elbil, jordvarme og hus</span>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="dashDetailsToggle" aria-pressed="false">Vis detaljer</button>
   </div>
 
