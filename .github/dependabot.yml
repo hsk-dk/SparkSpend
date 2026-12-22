@@ -1,0 +1,15 @@
+# Monthly update proposals. Dependabot only opens pull requests: nothing is merged without Henrik's ok, and CI must be green.
+# A release waits 7 days before it is proposed, so a withdrawn or hijacked version has time to be found.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Copenhagen
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
