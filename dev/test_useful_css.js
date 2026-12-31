@@ -20,6 +20,8 @@ function check(name, ok, info = '') {
 const VERSION = '0.14.1';
 const SHA256 = '80cb5244401c6a74e8596dbf52fd33475644f6b0e8a84dae7632c1c3a0240d1d';   // dist/useful.css at v0.14.1, LF line endings
 
+// Text used inside a RegExp: every special character is escaped, the backslash included.
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const root = path.join(__dirname, '..');
 const raw = f => fs.readFileSync(path.join(root, f), 'utf8').split('\r\n').join('\n');
 const useful = raw('includes/useful.css');
@@ -27,7 +29,7 @@ const style = raw('includes/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const index = raw('index.php');
 
 console.log('the pinned copy');
-check(`the first line carries the version: useful-design v${VERSION}`, new RegExp(`^/\\*! useful-design v${VERSION.replace(/\./g, '\\.')} `).test(useful), useful.split('\n')[0]);
+check(`the first line carries the version: useful-design v${VERSION}`, new RegExp(`^/\\*! useful-design v${esc(VERSION)} `).test(useful), useful.split('\n')[0]);
 check('the file is byte for byte the one at that tag (nobody edited it here)', crypto.createHash('sha256').update(useful).digest('hex') === SHA256, crypto.createHash('sha256').update(useful).digest('hex'));
 // From v0.8.0 the wordmark's mark is an inline data: SVG (a mask), which fetches nothing and which the CSP allows (img-src 'self' data:).
 check('it fetches nothing from elsewhere (no @import, no @font-face, and url() only in a comment or as an inline data: image)', !/@import|@font-face/.test(useful) && !/url\((?!"data:image\/)/.test(useful.replace(/\/\*[\s\S]*?\*\//g, '')));
@@ -40,7 +42,7 @@ check('the service worker caches includes/*.css, so the file is in the offline s
 console.log('\nno token is redefined');
 const tokens = new Set();
 for (const m of useful.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[\w-]+)\s*:/g)) tokens.add(m[1]);
-const redefined = [...tokens].filter(t => new RegExp('(?<![\\w-])' + t.replace(/[-]/g, '\\-') + '\\s*:').test(style));
+const redefined = [...tokens].filter(t => new RegExp('(?<![\\w-])' + esc(t) + '\\s*:').test(style));
 check(`style.css defines none of the ${tokens.size} tokens of useful.css (SparkSpend had a scale of its own under the same names, one step off)`, redefined.length === 0, redefined.join(', '));
 
 console.log('\nSparkSpend\'s strong text colours are the tokens');
@@ -56,7 +58,6 @@ console.log('\nfigures');
 check('tables and the cards\' figures have equal-width digits (D10, Useful\'s .u-num)', /table,[^{}]*\.dash-stat-value[^{}]*\{\s*font-variant-numeric:\s*tabular-nums;/.test(style));
 
 console.log('\nheader, primary button and cards (D1, D2, D6)');
-const esc = s => s.replace(/[.\[\]]/g, '\\$&');
 const rule = sel => { const m = style.match(new RegExp('(?:^|\\n)' + esc(sel) + '\\s*\\{([^}]*)\\}')); return m ? m[1] : ''; };
 check('the header is the family\'s night blue u-header (D35), and style.css gives it no background of its own', /<header class="u-header">/.test(index) && rule('header') !== '' && !/background/.test(rule('header')) && !/--header-gradient/.test(style));
 check('the brand in the header is the Useful wordmark with the app name (D31), and it is the page\'s h1', /<h1 class="u-wordmark">\s*<span class="u-wordmark__mark" aria-hidden="true"><\/span>\s*<span class="u-wordmark__name">Useful<\/span>\s*<span class="u-wordmark__app">SparkSpend<\/span>\s*<\/h1>/.test(index));

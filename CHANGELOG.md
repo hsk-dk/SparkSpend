@@ -6,6 +6,9 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Fixed (code scanning)
+- **`dev/test_useful_css.js` escapes every special character when it builds a regular expression**, the backslash included (CodeQL `js/incomplete-sanitization`, alerts 2-4). No change to the app.
+
 ### Fixed (Energinet's transmission tariff was missing)
 - **Every electricity price now includes Energinet's transmission tariff** (0.043 kr/kWh before VAT in 2026, 0.056 in 2027), so prices and estimated costs were too low by that amount. The cost breakdown shows it as "Trans". `includes/ElspotPrices.php`, `includes/hus.js`, `includes/jordvarme.js`.
 
