@@ -4,7 +4,7 @@ if (defined('EDS_BASE_URL')) return;   // already loaded (include-once guard for
 /**
  * Danish electricity price components from Energi Data Service (EDS).
  *
- * Spot price + Energinet systemtarif + the grid operator's nettarif + elafgift + VAT,
+ * Spot price + Energinet systemtarif and transmission tariff + the grid operator's nettarif + elafgift + VAT,
  * as kr/kWh per hour and per day. Extracted from routes/get_elspot_prices.php so that
  * other server code (cost calculations) can use the same prices as the API route.
  *
@@ -127,13 +127,15 @@ function eds_mock(string $dataset, array $params): array {
     if ($dataset === 'DatahubPricelist') {
         $filter = json_decode((string) ($params['filter'] ?? '{}'), true) ?: [];
         $isSystem = ($filter['Note'] ?? '') === 'Systemtarif';
+        $isTrans  = ($filter['Note'] ?? '') === 'Transmissions nettarif';
         $rec = ['ValidFrom' => '2020-01-01T00:00:00', 'ValidTo' => null];
         for ($h = 1; $h <= 24; $h++) {
             if ($isSystem) { $rec["Price$h"] = 0.072; continue; }
+            if ($isTrans)  { $rec["Price$h"] = 0.043; continue; }
             $hour = $h - 1;                                   // 0..23
             $rec["Price$h"] = ($hour >= 17 && $hour <= 20) ? 0.85 : (($hour >= 6 && $hour <= 16) ? 0.32 : 0.16);
         }
-        if ($isSystem) $rec['Note'] = 'Systemtarif'; else $rec['Note'] = 'Nettarif C';
+        $rec['Note'] = $isSystem ? 'Systemtarif' : ($isTrans ? 'Transmissions nettarif' : 'Nettarif C');
         return [$rec];
     }
     // Spot datasets: hourly records between start and end (inclusive), DKK/MWh.
@@ -299,6 +301,14 @@ final class ElspotPrices
         'sort'    => 'ValidFrom desc',
     ], EDS_TTL_TARIFF) ?? [];
 
+    // Energinet's transmission tariff is charged to households next to the systemtarif.
+    $transRecords = eds_fetch('DatahubPricelist', [
+        'filter'  => json_encode(['GLN_Number' => $ENERGINET_GLN, 'Note' => 'Transmissions nettarif']),
+        'columns' => PRICE_COLUMNS,
+        'limit'   => 50,
+        'sort'    => 'ValidFrom desc',
+    ], EDS_TTL_TARIFF) ?? [];
+
     // ─── 3. Residential nettarif from user's DSO ────────────────────────────────
 
     // Ask for the residential tariff by name first, like the systemtarif above. The operator's whole price list is long
@@ -365,7 +375,8 @@ final class ElspotPrices
                 $h         = $entry['h'];
                 $sys       = tariff_for_hour($systemtarifRecords, $date, $h);
                 $net       = tariff_for_hour($nettarifRecords,    $date, $h);
-                $hourKrKwh = ($entry['s'] + $sys + $ela + $net) * $VAT_FACTOR;
+                $trans     = tariff_for_hour($transRecords,       $date, $h);
+                $hourKrKwh = ($entry['s'] + $sys + $trans + $ela + $net) * $VAT_FACTOR;
                 $sum      += $hourKrKwh;
                 $hourlyRecords[] = ['date' => $date, 'hour' => $entry['h'], 'kr_kwh' => round($hourKrKwh, 4)];
             }
@@ -390,6 +401,7 @@ final class ElspotPrices
     $components = [
         'spot_avg_kr_kwh'      => round($spotAvgStart, 4),
         'systemtarif_kr_kwh'   => tariff_avg_for_date($systemtarifRecords, $start),
+        'transmission_kr_kwh'  => tariff_avg_for_date($transRecords, $start),
         'elafgift_kr_kwh'      => $tariff === 'high'
                                     ? Config::elafgiftHigh($start)
                                     : Config::elafgiftLow($start),
@@ -403,15 +415,15 @@ final class ElspotPrices
 
 
         // Only COMPLETE answers may be cached: one built while a tariff lookup was
-        // rate-limited (nettarif/systemtarif missing) would carry wrong prices.
-        $complete = $components['spot_hours'] > 0 && !empty($systemtarifRecords) && !empty($nettarifRecords);
+        // rate-limited (a tariff missing) would carry wrong prices.
+        $complete = $components['spot_hours'] > 0 && !empty($systemtarifRecords) && !empty($transRecords) && !empty($nettarifRecords);
 
         return [
             'daily'      => $dailyRecords,
             'hourly'     => $hourlyRecords,
             'components' => $components,
             'complete'   => $complete,
-            'diag'       => ['system' => count($systemtarifRecords), 'nettarif' => count($nettarifRecords)],
+            'diag'       => ['system' => count($systemtarifRecords), 'transmission' => count($transRecords), 'nettarif' => count($nettarifRecords)],
         ];
     }
 }

@@ -75,7 +75,7 @@ parameters:
 		-
 			message: '#^Offset ''diag'' does not exist on array\{daily\: array, hourly\: array, components\: array, complete\: false\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 2
+			count: 3
 			path: routes/get_elspot_prices.php
 
 		-

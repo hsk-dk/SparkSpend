@@ -177,7 +177,7 @@ const regningApp = (() => {
                 </table>
             </div>
             ${months.length > MOBILE_MONTHS ? `<button type="button" class="btn btn-sm btn-outline-secondary reg-more">Vis ældre måneder (${months.length - MOBILE_MONTHS})</button>` : ''}
-            ${hasCosts ? '<p class="text-muted small mt-2 mb-0">* Estimeret ud fra spotpris, nettarif, systemtarif, elafgift og moms. Elvarme-model: første 4.000 kWh/år (≈333 kWh/md) af VP+Restforbrug til fuld elafgift, resten til reduceret elvarmesats. El-bil kr er fra Monta.</p>' : ''}
+            ${hasCosts ? '<p class="text-muted small mt-2 mb-0">* Estimeret ud fra spotpris, nettarif, system- og transmissionstarif, elafgift og moms. Elvarme-model: første 4.000 kWh/år (≈333 kWh/md) af VP+Restforbrug til fuld elafgift, resten til reduceret elvarmesats. El-bil kr er fra Monta.</p>' : ''}
         `;
 
         // Phones only (the button is hidden on a wide screen): the older month cards

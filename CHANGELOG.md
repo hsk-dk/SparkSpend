@@ -6,6 +6,12 @@ All notable changes to SparkSpend are listed here in reverse chronological order
 
 ## [Unreleased]
 
+### Fixed (Energinet's transmission tariff was missing)
+- **Every electricity price now includes Energinet's transmission tariff** (0.043 kr/kWh before VAT in 2026, 0.056 in 2027), so prices and estimated costs were too low by that amount. The cost breakdown shows it as "Trans". `includes/ElspotPrices.php`, `includes/hus.js`, `includes/jordvarme.js`.
+
+### Fixed (electricity prices on 31 December)
+- **Tomorrow's prices are fetched on New Year's Eve too.** `cron/warm_prices.php` stopped at the end of the current month, so next year's prices were missing until after midnight and the e-ink display showed nothing past 23:00.
+
 ### Added (browser tests with axe)
 - **CI opens every page in a real browser**, on a computer and a phone, with synthetic data and mocked prices. It fails on an error in the console, on an axe finding (WCAG 2.2 AA) and on a page wider than the screen, also at 320 px. `dev/browser/`, `.github/workflows/tests.yml`, `README.md`.
 

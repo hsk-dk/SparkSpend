@@ -267,7 +267,7 @@ const annualApp = (() => {
 
         if (showCost) {
             html += `<p class="text-muted small mt-2 mb-0">* Estimeret ud fra spotpris, ` +
-                `nettarif, systemtarif, elafgift og moms. Elvarme-model: første ` +
+                `nettarif, system- og transmissionstarif, elafgift og moms. Elvarme-model: første ` +
                 `4.000 kWh/år af VP+Restforbrug til fuld elafgift, resten (og EV) ` +
                 `til reduceret elvarmesats.</p>`;
         }

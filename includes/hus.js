@@ -550,12 +550,12 @@ const husApp = (() => {
                                 ? `<span style="color:#dc3545">Net 0,000 ⚠ (netselskab ikke fundet)</span>`
                                 : `Net ${appUtils.num(c.nettarif_kr_kwh, 3)}`;
                             breakdown = `<div class="text-muted text-xs" style="line-height:1.4;margin-top:2px">` +
-                                `Spot ${appUtils.num(c.spot_avg_kr_kwh, 3)} · Sys ${appUtils.num(c.systemtarif_kr_kwh, 3)} · ` +
+                                `Spot ${appUtils.num(c.spot_avg_kr_kwh, 3)} · Sys ${appUtils.num(c.systemtarif_kr_kwh, 3)} · Trans ${appUtils.num(c.transmission_kr_kwh, 3)} · ` +
                                 `Ela ${appUtils.num(c.elafgift_kr_kwh, 3)} · ${netLabel} kr/kWh (ekskl. moms)</div>`;
                         }
                         html += `<div class="hus-cost-summary" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08)">` +
                             `<strong>Estimeret elomkostning: ${kr(costHus)}</strong>` +
-                            `<div class="text-muted text-xs">Estimeret ud fra spotpris, nettarif, systemtarif, elafgift og moms. Elvarme: første ≈333 kWh/md af VP+Rest til fuld elafgift, resten til reduceret elvarmesats.</div>` +
+                            `<div class="text-muted text-xs">Estimeret ud fra spotpris, nettarif, system- og transmissionstarif, elafgift og moms. Elvarme: første ≈333 kWh/md af VP+Rest til fuld elafgift, resten til reduceret elvarmesats.</div>` +
                             breakdown +
                             `</div>`;
                     }

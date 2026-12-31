@@ -814,7 +814,7 @@ const jordvarmeApp = (() => {
                             ? `<span style="color:#dc3545">Net 0,000 ⚠ (netselskab ikke fundet)</span>`
                             : `Net ${appUtils.num(c.nettarif_kr_kwh, 3)}`;
                         breakdown = `<tr><td colspan="2" class="text-muted text-xs" style="line-height:1.4">` +
-                            `Spot ${appUtils.num(c.spot_avg_kr_kwh, 3)} · Sys ${appUtils.num(c.systemtarif_kr_kwh, 3)} · Ela ${appUtils.num(c.elafgift_kr_kwh, 3)} · ${netLabel} kr/kWh (ekskl. moms)</td></tr>`;
+                            `Spot ${appUtils.num(c.spot_avg_kr_kwh, 3)} · Sys ${appUtils.num(c.systemtarif_kr_kwh, 3)} · Trans ${appUtils.num(c.transmission_kr_kwh, 3)} · Ela ${appUtils.num(c.elafgift_kr_kwh, 3)} · ${netLabel} kr/kWh (ekskl. moms)</td></tr>`;
                     }
                     costRows = `<tr><td>Estimeret elomkostning</td><td class="text-end fw-bold">${appUtils.formatCurrency(totalCost)}</td></tr>${breakdown}`;
                 } else {

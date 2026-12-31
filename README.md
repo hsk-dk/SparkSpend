@@ -216,7 +216,7 @@ Samme dom vises som en gul advarsel øverst i Oversigten.
 
 ### Elprisbillede til en e-ink skærm (`display.php`)
 
-`display.php` leverer et lille, skrivebeskyttet prisbillede til en skærm (en NM-EPD-420 med ESPHome), så skærmen hverken kender tariffer eller afgifter. Samme beregning som Elpris-kortet: spot + systemtarif + nettarif + elafgift + moms, kr/kWh pr. time (`ElspotPrices::compute`), lavt elvarme-afgiftsniveau som standard.
+`display.php` leverer et lille, skrivebeskyttet prisbillede til en skærm (en NM-EPD-420 med ESPHome), så skærmen hverken kender tariffer eller afgifter. Samme beregning som Elpris-kortet: spot + systemtarif + transmissionstarif + nettarif + elafgift + moms, kr/kWh pr. time (`ElspotPrices::compute`), lavt elvarme-afgiftsniveau som standard.
 
 1. Sæt `DISPLAY_KEY` i `.env` (`openssl rand -hex 24`, en egen værdi).
 2. Tilføj `display` til nginx-reglen for maskin-endpoints (`docs/nginx-sparkspend.conf`, ny linje med `|display`) og til Authentiks udeladte stier: `^/(receive_charger_event|receive_vehicle_data|receive_device_energy|health|display)\.php$`. `nginx -t` og reload. **Uden det svarer nginx 404.**
