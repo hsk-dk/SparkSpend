@@ -10,7 +10,7 @@ require_once __DIR__ . '/../includes/ElspotPrices.php';
 
 return static function (Request $request): Response {
     $cacheTtl     = 21600;   // 6 hours
-    $cacheVersion = 8;       // bumped: elafgift now date-versioned via Config
+    $cacheVersion = 9;       // bumped: Energinet's transmission tariff is included
 
     // ─── Input validation ────────────────────────────────────────────────────────
 
@@ -70,10 +70,10 @@ return static function (Request $request): Response {
     ];
 
     // Only cache COMPLETE answers: a response built while a tariff lookup was
-    // rate-limited (nettarif/systemtarif missing) would otherwise be served with
+    // rate-limited (a tariff missing) would otherwise be served with
     // wrong prices for the whole TTL. The raw upstream pieces are cached separately.
     if (!$result['complete']) {
-        error_log("getElspotPrices: incomplete (spot_hours={$components['spot_hours']}, system={$result['diag']['system']}"
+        error_log("getElspotPrices: incomplete (spot_hours={$components['spot_hours']}, system={$result['diag']['system']}, transmission={$result['diag']['transmission']}"
             . ", nettarif={$result['diag']['nettarif']}) for area=$area start=$start end=$end — skipping cache write.");
     }
 

@@ -40,7 +40,9 @@ if ($area === '' || $gln === '') {
 
 $yearsBack = max(0, (int) ($argv[1] ?? 3) - 1);
 $start = (date('Y') - $yearsBack) . '-01-01';
-$end   = date('Y-m-t');
+// At least tomorrow: on 31 December tomorrow is in next year's cache file, which would otherwise not be fetched
+// until after midnight.
+$end   = max(date('Y-m-t'), date('Y-m-d', strtotime('+1 day')));
 
 $maxWait     = 900;   // give up if upstream asks us to wait longer than this in total
 $waited      = 0;

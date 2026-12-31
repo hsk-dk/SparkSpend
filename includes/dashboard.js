@@ -911,7 +911,7 @@ function _enrichCardsWithCost(hp, rest, ev, cost) {
         if (el) {
             el.querySelector('.dash-est-cost').textContent = _fmt(cost.hp_mtd, 0);
             _setSummary('hp-dashboard-card', { fig: `${_fmt(cost.hp_mtd, 0)} kr`, figTitle: el.title, sub: _cardSub(cost.hp_proj, 'kr', [`${_fmt(hp.month_kwh, 0)} kWh`]) });
-            el.title = `Estimeret elvarme-model, ${basisNote} (inkl. systemtarif, nettarif, elafgift og moms)`;
+            el.title = `Estimeret elvarme-model, ${basisNote} (inkl. system- og transmissionstarif, nettarif, elafgift og moms)`;
             el.style.display = '';
         }
     }
